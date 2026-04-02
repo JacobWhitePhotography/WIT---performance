@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Tutorials — WIT Performance</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">WIT<span>PERFORMANCE</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="plans.html">Plans</a></li>
+        <li><a href="tutorials.html" class="active">Tutorials</a></li>
+        <li><a href="tracker.html">Tracker</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <h1>Video <span>Tutorials</span></h1>
+    <p>Technique-led coaching for lifts, drills, and conditioning. Learn it right, do it right.</p>
+  </header>
+
+  <!-- FILTERS -->
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="rugby">Rugby Drills</button>
+    <button class="filter-btn" data-filter="strength">Strength Lifts</button>
+    <button class="filter-btn" data-filter="conditioning">Conditioning</button>
+  </div>
+
+  <!-- VIDEO GRID -->
+  <section class="cards-section">
+    <div class="cards-grid" id="videosGrid" style="grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p><strong>WIT PERFORMANCE</strong> &nbsp;·&nbsp; Train With Purpose</p>
+  </footer>
+
+  <script>
+    const tutorials = [
+      {
+        id: 1,
+        title: "How to Squat — Full Technique Breakdown",
+        category: "strength",
+        categoryLabel: "Strength Lifts",
+        description: "Bar position, bracing, depth cues, and common errors. The definitive beginner-to-intermediate squat guide.",
+        // Jeff Nippard - How To Squat
+        videoId: "Dy28ptbO_cg"
+      },
+      {
+        id: 2,
+        title: "Conventional Deadlift — Setup & Execution",
+        category: "strength",
+        categoryLabel: "Strength Lifts",
+        description: "Hip hinge mechanics, lat engagement, leg drive and lockout — the foundation of every serious training programme.",
+        // Alan Thrall - How To Deadlift
+        videoId: "op9kVnSso6Q"
+      },
+      {
+        id: 3,
+        title: "Bench Press — Technique for Strength",
+        category: "strength",
+        categoryLabel: "Strength Lifts",
+        description: "Arch setup, leg drive, scapular retraction, and bar path. Build a strong bench with correct mechanics from day one.",
+        // Jeff Nippard - How To Bench Press
+        videoId: "vcBig73ojpE"
+      },
+      {
+        id: 4,
+        title: "Rugby Tackle Technique — Contact & Safety",
+        category: "rugby",
+        categoryLabel: "Rugby Drills",
+        description: "Head placement, foot position, leg drive, and wrap — the fundamentals of safe and effective tackling at any level.",
+        // World Rugby - Tackle technique
+        videoId: "4NItFJqwW7s"
+      },
+      {
+        id: 5,
+        title: "Sprint Mechanics — Acceleration & Max Velocity",
+        category: "rugby",
+        categoryLabel: "Rugby Drills",
+        description: "Acceleration body position, triple extension, arm drive, and transition to upright max-velocity sprinting.",
+        // Jonas Dodoo / Altis - sprint mechanics
+        videoId: "XnIHLM6Ydws"
+      },
+      {
+        id: 6,
+        title: "Sprint Interval Conditioning — High-Intensity Protocol",
+        category: "conditioning",
+        categoryLabel: "Conditioning",
+        description: "A structured sprint interval session to build lactate tolerance, game-ready conditioning, and mental toughness.",
+        // Sprint training / conditioning video
+        videoId: "ml6cT4AZdqI"
+      }
+    ];
+
+    function renderVideos(filter) {
+      const grid = document.getElementById('videosGrid');
+      const list = filter === 'all' ? tutorials : tutorials.filter(t => t.category === filter);
+
+      grid.innerHTML = list.map(t => `
+        <div class="video-card" data-category="${t.category}">
+          <div class="video-embed">
+            <iframe
+              src="https://www.youtube.com/embed/${t.videoId}?rel=0&modestbranding=1"
+              title="${t.title}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          </div>
+          <div class="video-info">
+            <div class="card-meta">
+              <span class="badge badge-category">${t.categoryLabel}</span>
+            </div>
+            <h3>${t.title}</h3>
+            <p style="color:var(--text-muted);font-size:13px;line-height:1.6;">${t.description}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderVideos(btn.dataset.filter);
+      });
+    });
+
+    document.getElementById('navToggle').addEventListener('click', () => {
+      document.getElementById('navLinks').classList.toggle('open');
+    });
+
+    renderVideos('all');
+  </script>
+</body>
+</html>

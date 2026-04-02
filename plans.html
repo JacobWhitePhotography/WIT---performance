@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Training Plans — WIT Performance</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ─── PLAN MODAL TAB LAYOUT ──────────────────────────── */
+    .modal-body { padding: 0 !important; }
+
+    .plan-tab-nav {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+    }
+    .plan-tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 12px 14px;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .plan-tab-btn:hover { color: var(--text); }
+    .plan-tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .plan-tab-panel { display: none; }
+    .plan-tab-panel.active { display: block; }
+    .plan-tab-panels { padding: 20px 24px; }
+
+    /* ─── SESSION + DRILL BLOCKS ──────────────────────────── */
+    .session-block {
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      background: var(--surface-2);
+    }
+    .session-block:last-child { margin-bottom: 0; }
+    .session-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 19px;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      padding: 12px 18px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .session-inner { padding: 14px 18px; }
+    .drill-block {
+      margin-bottom: 13px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drill-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .drill-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .drill-vol  { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+    .drill-rest { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .drill-cue  { font-size: 12px; color: var(--text-muted); font-style: italic; line-height: 1.55; margin-bottom: 3px; }
+    .drill-purpose { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-dim); }
+    .plan-note {
+      background: var(--accent-dim);
+      border: 1px solid rgba(170,255,0,0.2);
+      padding: 11px 15px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.65;
+    }
+    .plan-note strong { color: var(--accent); font-style: normal; }
+    .prog-note {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      padding: 11px 15px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+    .prog-note strong { color: var(--text); }
+    .vol-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(170,255,0,0.4);
+      background: var(--accent-dim);
+      padding: 2px 8px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">WIT<span>PERFORMANCE</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="plans.html" class="active">Plans</a></li>
+        <li><a href="tutorials.html">Tutorials</a></li>
+        <li><a href="tracker.html">Tracker</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <h1>Training <span>Plans</span></h1>
+    <p>Structured programmes built for real results. Pick your category and get to work.</p>
+  </header>
+
+  <!-- FILTERS -->
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="rugby">Rugby</button>
+    <button class="filter-btn" data-filter="strength">Strength &amp; Conditioning</button>
+    <button class="filter-btn" data-filter="fitness">General Fitness</button>
+  </div>
+
+  <!-- CARDS -->
+  <section class="cards-section">
+    <div class="cards-grid" id="plansGrid"></div>
+  </section>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-header-meta" id="modalMeta"></div>
+          <h2 id="modalTitle"></h2>
+        </div>
+        <button class="modal-close" id="modalClose" aria-label="Close">&#x2715;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p><strong>WIT PERFORMANCE</strong> &nbsp;&middot;&nbsp; Train With Purpose</p>
+  </footer>
+
+  <script>
+    // ─── REUSABLE TEMPLATE BLOCKS ─────────────────────────────
+    const WU = `<div class="plan-note"><strong>GLOBAL SPRINT WARM-UP</strong> &mdash; complete before this session<br>
+5 min easy jog &nbsp;&middot;&nbsp; Ankle circles &times;10 each &nbsp;&middot;&nbsp; Leg swings front/back &times;10 each &nbsp;&middot;&nbsp; Lateral leg swings &times;10 each &nbsp;&middot;&nbsp; Hip circles &times;10 each direction<br>
+Lunge walk 2&times;10m &nbsp;&middot;&nbsp; Lunge clock &times;1 each leg (forward&rarr;side&rarr;reverse) &nbsp;&middot;&nbsp; Walking toe touches 2&times;10m<br>
+High knees 2&times;20m &nbsp;&middot;&nbsp; Butt kicks 2&times;20m &nbsp;&middot;&nbsp; A-skips 2&times;20m (high knee, quick ground contact, arm drive) &nbsp;&middot;&nbsp; B-skips 2&times;20m (full leg extension, push into ground) &nbsp;&middot;&nbsp; Build-up strides 2&times;40m @60% &mdash; relaxed mechanics only</div>`;
+
+    const CD = `<div class="plan-note" style="margin-top:14px;"><strong>COOL-DOWN</strong> &mdash; 5 min easy walk/jog + 2 rounds static stretches, 30 sec each:<br>
+Kneeling hip flexor &nbsp;&middot;&nbsp; Standing quad &nbsp;&middot;&nbsp; Seated hamstring &nbsp;&middot;&nbsp; Lying crossbody knee rotation (both sides) &nbsp;&middot;&nbsp; Cross-body shoulder &nbsp;&middot;&nbsp; Thoracic rotation in lunge &nbsp;&middot;&nbsp; Calf stretch against wall</div>`;
+
+    // ─── HELPER FUNCTIONS ─────────────────────────────────────
+    function drill(name, vol, rest, cue, purpose) {
+      return `<div class="drill-block">
+        <div class="drill-name">${name}</div>
+        <div class="drill-vol">${vol}</div>
+        <div class="drill-rest">Rest: ${rest}</div>
+        <div class="drill-cue"><em>Cue:</em> ${cue}</div>
+        <div class="drill-purpose">Purpose: ${purpose}</div>
+      </div>`;
+    }
+
+    function session(title, inner) {
+      return `<div class="session-block"><div class="session-title">${title}</div><div class="session-inner">${inner}</div></div>`;
+    }
+
+    // ─── DATA ─────────────────────────────────────────────────
+    const plans = [
+
+      // ══════════════════════════════════════════════════════════
+      // PLAN 1 — Phase 1: Short Acceleration Development
+      // ══════════════════════════════════════════════════════════
+      {
+        id: 1,
+        title: "Phase 1 \u2014 Short Acceleration",
+        category: "rugby",
+        categoryLabel: "Rugby",
+        difficulty: "intermediate",
+        weeks: 4,
+        description: "4-week acceleration foundation using Sam Portland\u2019s speed system and World Rugby Passport protocols. Develops starting posture, drive-phase mechanics, and sub-maximal intent lifting.",
+        tabs: [
+          {
+            label: "Overview",
+            html: `<div class="plan-tab-panels">
+              <div class="plan-note"><strong>SOURCE:</strong> Sam Portland speed methodology + World Rugby Passport acceleration protocol</div>
+              <div class="prog-note">
+                <strong>How this plan works:</strong> Weeks 1&ndash;2 build the foundation &mdash; starting postures, drive-phase mechanics, and submaximal gym work. Weeks 3&ndash;4 increase sprint volume and introduce contrast pairs for post-activation potentiation.<br><br>
+                <strong>Schedule:</strong> Sprint sessions 2&times; per week. Gym sessions on separate days &mdash; never the same day as sprints. 4&ndash;5 sessions total per week.<br><br>
+                <strong>Key principle:</strong> Sub-maximal intent lifting (60% 1RM moved with violence) drives the same strength adaptation as near-max loads &mdash; with far faster recovery and lower injury risk.
+              </div>
+              <div class="prog-note">
+                <strong>Weeks 1&ndash;2:</strong> Sprint Session A (drive-phase focus) + Sprint Session B (reactive starts) + Gym A Lower + Gym B Upper/Core<br>
+                <strong>Weeks 3&ndash;4:</strong> Volume increase on all sprint sessions. Contrast pairs introduced. Gym load up 5%.
+              </div>
+            </div>`
+          },
+          {
+            label: "Weeks 1\u20132",
+            html: `<div class="plan-tab-panels">
+              ${WU}
+              ${session("Sprint Session A &mdash; 2&times; per week",
+                drill("Prowler Knee-Start Accelerations",
+                  "4 sets &times; 6 strides",
+                  "3 min full between sets",
+                  "Place knee on ground, front foot ball-of-foot aligned with rear knee. On go &mdash; drive back leg through violently, stay LOW for first 6 strides. This is about posture and drive intent, not top speed yet.",
+                  "Build starting posture and explosive first-step drive mechanics from a sport-specific low position."
+                ) +
+                drill("Wall Drive Single Exchange",
+                  "3 sets &times; 8 reps each leg",
+                  "90 sec between sets",
+                  "Hands flat on wall, body at 45&deg;. Drive one knee up explosively to hip height, hold position 2 sec, lower under control. The hold reinforces the sprint-specific high-knee position.",
+                  "Sprint-specific hip flexor activation and top-position reinforcement for the drive phase."
+                ) +
+                drill("Short Accelerations 10m",
+                  "6 sets",
+                  "3 min full between sets",
+                  "Standing start. Drive phase only &mdash; no upright transition at all. Maintain 45&deg; forward lean, short powerful ground contacts, arms driving symmetrically. Focus is the first 3 steps only.",
+                  "Isolate and reinforce acceleration mechanics within the critical first 3 strides."
+                ) +
+                drill("Short Accelerations 20m",
+                  "5 sets",
+                  "3 min full between sets",
+                  "3-point start. Explode through first 10m in drive phase, then gradual upright transition across second 10m. Don&rsquo;t rush upright &mdash; let it happen naturally.",
+                  "Extend drive phase mechanics through a full 20m with controlled mechanical transition."
+                ) +
+                `<div class="vol-tag">Session sprint volume: ~170m</div>`
+              )}
+              ${session("Sprint Session B &mdash; Alternate days from Session A",
+                drill("Press Sprint",
+                  "5 sets &times; 1 sprint",
+                  "3 min between sets",
+                  "2 full press-ups to the floor, then immediately sprint 15m. Stay low and drive for first 10m, then transition upright. Simulates getting up from post-tackle position at pace.",
+                  "Train reactive start from a submaximal ground position under game-realistic conditions."
+                ) +
+                drill("Prone Start Acceleration 20m",
+                  "5 sets",
+                  "3 min between sets",
+                  "Lying face down on ground. On cue &mdash; up and sprint 20m hard. Get to feet without wasting motion, drive immediately. No pre-loading or rocking before the signal.",
+                  "Develop explosive reactive start from ground position &mdash; common post-tackle/breakdown scenario."
+                ) +
+                drill("Standing Acceleration 20m",
+                  "6 sets",
+                  "3 min between sets",
+                  "Stand relaxed, fall forward into sprint. Stay low and drive for first 10m. Consistent mechanics across all 6 sets &mdash; no fade in form on later reps.",
+                  "High-repetition short acceleration reinforcing consistent mechanics across fatigue."
+                ) +
+                `<div class="vol-tag">Session sprint volume: ~175m</div>`
+              )}
+              ${session("Gym Session A &mdash; Lower (separate day from sprints)",
+                drill("Trap Bar Deadlift",
+                  "4 sets &times; 5 reps @ 60% 1RM",
+                  "3 min between sets",
+                  "Hips down, chest up, take the slack out of the bar. Every rep: VIOLENT bar speed. Think of driving the floor away. The load is moderate &mdash; the intent is maximal. This is the Portland method.",
+                  "Posterior chain power development using sub-maximal intent &mdash; builds rate of force development without CNS burnout."
+                ) +
+                drill("Bulgarian Split Squat",
+                  "3 sets &times; 8 reps each leg",
+                  "2 min between sets",
+                  "Rear foot elevated on bench. Controlled 3-sec descent, brief pause at bottom, explosive drive through front foot to standing. Don&rsquo;t let front knee cave inward.",
+                  "Unilateral leg strength and hip stability &mdash; corrects bilateral imbalances and directly transfers to single-leg sprint mechanics."
+                ) +
+                drill("Nordic Hamstring Curl",
+                  "3 sets &times; 6 reps",
+                  "3 min between sets",
+                  "Partner holds ankles. 3-sec eccentric lowering &mdash; fight gravity the entire way down. Lower as far as control allows, use hands to catch yourself at the bottom. The eccentric IS the exercise.",
+                  "Eccentric hamstring loading &mdash; the most evidence-based injury prevention exercise for sprinters. Non-negotiable in any speed programme."
+                ) +
+                drill("Single-Leg Calf Raise",
+                  "3 sets &times; 15 reps each leg",
+                  "90 sec between sets",
+                  "Full range of motion &mdash; heel below the step level at the bottom, full plantar flexion at the top. Slow and controlled both ways. No bouncing.",
+                  "Ankle plantar flexor strength for sprint push-off. High-rep work builds endurance as well as strength."
+                ) +
+                drill("Glute Bridge ISO Hold",
+                  "3 sets &times; 30 sec",
+                  "60 sec between sets",
+                  "Feet flat on floor, drive hips to ceiling, squeeze glutes hard throughout the hold. Do not allow hips to sag or rotate. Breathe throughout.",
+                  "Glute activation and pelvic stability under sustained isometric load."
+                )
+              )}
+              ${session("Gym Session B &mdash; Upper + Core (separate day from sprints)",
+                drill("Bench Press",
+                  "4 sets &times; 6 reps @ 65% 1RM",
+                  "2 min between sets",
+                  "Slight arch, feet driven into floor. Bar path slightly diagonal (not straight up). Explosive concentric. The load is sub-maximal &mdash; bar should accelerate off the chest, not grind.",
+                  "Horizontal pressing strength for contact and tackle situations."
+                ) +
+                drill("Barbell Row",
+                  "4 sets &times; 6 reps",
+                  "2 min between sets",
+                  "Hinge to ~45&deg;, pull bar to lower chest, squeeze shoulder blades together at the top. Controlled 2-sec eccentric. No excessive body sway &mdash; the back does the work.",
+                  "Upper back pulling strength &mdash; essential for tackle grip and ruck body position."
+                ) +
+                drill("DB Shoulder Press",
+                  "3 sets &times; 10 reps",
+                  "90 sec between sets",
+                  "Seated or standing. Press straight up, elbows at ~45&deg; from body (not fully flared). Lower to ear height, pause, press. Full range.",
+                  "Shoulder strength and stability for contact sport overhead demands."
+                ) +
+                drill("Pallof Press",
+                  "3 sets &times; 12 reps each side",
+                  "60 sec between sets",
+                  "Cable at chest height, stand perpendicular to the stack. Press directly out from chest, hold 1 sec, return. Resist the rotation of the cable throughout &mdash; do not let hips twist.",
+                  "Anti-rotation core strength &mdash; direct transfer to ball-carrying, contact, and change of direction."
+                ) +
+                drill("Med Ball Chest Throw into Wall",
+                  "3 sets &times; 8 throws",
+                  "60 sec between sets",
+                  "Stand 1&ndash;1.5m from wall. Explosive push from chest, full arm extension at release. Catch the rebound and immediately throw again. Minimal reset time &mdash; keep it explosive.",
+                  "Upper body reactive power &mdash; trains the stretch-shortening cycle in the horizontal pushing pattern."
+                )
+              )}
+              ${CD}
+            </div>`
+          },
+          {
+            label: "Weeks 3\u20134",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note"><strong>Progression from Weeks 1&ndash;2:</strong> Sprint rep counts increase by 1&ndash;2 per drill. Contrast pairs are introduced &mdash; a key tool for post-activation potentiation. Gym load increases 5% on all main lifts, add 1 working set.</div>
+              ${WU}
+              ${session("Sprint Session A &mdash; Upgraded (2&times; per week)",
+                drill("Prowler Knee-Start Accelerations",
+                  "4 sets &times; 6 strides",
+                  "3 min full between sets",
+                  "Same as Weeks 1&ndash;2. Technical foundation maintained. No rushing this drill &mdash; quality over quantity.",
+                  "Maintain starting posture mechanics established in Weeks 1&ndash;2."
+                ) +
+                drill("Wall Drive Single Exchange",
+                  "3 sets &times; 8 each leg",
+                  "90 sec between sets",
+                  "Same cues as Weeks 1&ndash;2. If the hold at the top is easy, increase to 3 sec.",
+                  "Maintain hip flexor activation and high-knee position reinforcement."
+                ) +
+                drill("Short Accelerations 10m",
+                  "7&ndash;8 sets (up from 6)",
+                  "3 min full between sets",
+                  "Same cues as Weeks 1&ndash;2. Extra reps reinforce the mechanics under mild accumulated fatigue.",
+                  "Increased volume at the same quality &mdash; building robustness in the acceleration pattern."
+                ) +
+                drill("Short Accelerations 20m",
+                  "6&ndash;7 sets (up from 5)",
+                  "3 min full between sets",
+                  "Same cues. Consistency across all reps is the goal &mdash; if form breaks down, reduce reps.",
+                  "Volume increase across the full drive-to-transition distance."
+                ) +
+                drill("Contrast Pairs: Resisted 20m + Free 20m",
+                  "4 pairs",
+                  "4 min full between pairs",
+                  "Partner holds resistance band at hips for the resisted run. Run at the same effort level on the free sprint &mdash; do NOT try to &lsquo;go faster.&rsquo; The contrast creates the potentiation automatically. Walk back between each 20m.",
+                  "Post-activation potentiation &mdash; resisted run primes the neuromuscular system, making the immediately subsequent free sprint mechanically superior."
+                ) +
+                `<div class="vol-tag">Session sprint volume: ~220m</div>`
+              )}
+              ${session("Sprint Session B &mdash; Upgraded (alternate days)",
+                drill("Press Sprint",
+                  "6 sets (up from 5)",
+                  "3 min between sets",
+                  "Same cues. Consider adding 1 extra press-up if body feels strong.",
+                  "Increased volume on reactive start from ground."
+                ) +
+                drill("Prone Start Acceleration 20m",
+                  "6 sets (up from 5)",
+                  "3 min between sets",
+                  "Same cues as Weeks 1&ndash;2.",
+                  "Increased volume on explosive start from prone."
+                ) +
+                drill("Standing Acceleration 20m",
+                  "7 sets (up from 6)",
+                  "3 min between sets",
+                  "Same cues. Extra rep on the end when fatigue is highest &mdash; keep mechanics.",
+                  "High-volume short acceleration under light accumulated fatigue."
+                ) +
+                drill("Contrast Pair: Resisted 20m + Free 20m",
+                  "3 pairs",
+                  "4 min between pairs",
+                  "Same as Session A contrast pairs. Band resistance at hips, same effort level on free sprint.",
+                  "Post-activation potentiation on the alternate session."
+                ) +
+                `<div class="vol-tag">Session sprint volume: ~200m</div>`
+              )}
+              ${session("Gym Progression &mdash; All Sessions (Weeks 3&ndash;4)",
+                drill("All Main Compound Lifts",
+                  "Add 1 working set to each main lift. Increase load by 5%.",
+                  "Same rest periods as Weeks 1&ndash;2",
+                  "Trap bar: 5&times;5. Bulgarian split squat: 4&times;8 each. Bench: 5&times;6. Row: 5&times;6. Nordic: 3&times;6 (unchanged). All other exercises same sets/reps as Weeks 1&ndash;2.",
+                  "Progressive overload on strength foundation &mdash; small, consistent load increases drive long-term adaptation."
+                )
+              )}
+              ${CD}
+            </div>`
+          }
+        ]
+      },
+
+      // ══════════════════════════════════════════════════════════
+      // PLAN 2 — Phase 2: Long Acceleration & Flying Sprints
+      // ══════════════════════════════════════════════════════════
+      {
+        id: 2,
+        title: "Phase 2 \u2014 Long Acceleration & Flying Sprints",
+        category: "rugby",
+        categoryLabel: "Rugby",
+        difficulty: "advanced",
+        weeks: 4,
+        description: "4-week phase extending acceleration into flying sprints and 50m zones. Sam Portland Phase 2 protocol. Develops the ability to reach and hold near-maximal velocity across rugby-relevant distances.",
+        tabs: [
+          {
+            label: "Overview",
+            html: `<div class="plan-tab-panels">
+              <div class="plan-note"><strong>SOURCE:</strong> Sam Portland Phase 2 + Portland pre-season long acceleration protocol</div>
+              <div class="prog-note">
+                <strong>Prerequisite:</strong> Complete Phase 1 (Short Acceleration) before starting this plan. The drive mechanics built in Phase 1 are assumed here.<br><br>
+                <strong>Key shift:</strong> Phase 1 was about the first 3 strides. Phase 2 is about what happens from stride 4 to full speed &mdash; the extended acceleration phase and early max velocity.<br><br>
+                <strong>Flying sprints:</strong> You enter the sprint zone already moving &mdash; this removes the start variable and isolates velocity development at the higher end of the speed curve.<br><br>
+                <strong>Schedule:</strong> Sprint Session A and B twice per week on non-consecutive days. Gym sessions on separate days. Full rest between sprint sessions is non-negotiable.
+              </div>
+            </div>`
+          },
+          {
+            label: "Weeks 1\u20132",
+            html: `<div class="plan-tab-panels">
+              ${WU}
+              ${session("Sprint Session A &mdash; 2&times; per week",
+                drill("Flying Sprints 40m",
+                  "5 sets",
+                  "4 min full between sets",
+                  "Start from 10m rolling jog &mdash; hit full acceleration through the 40m zone. Reach near-maximal speed by the 20m mark, hold tall mechanics through the finish. Tall posture, elbows driving BACK (not fists forward), hands loose. The number one error at this speed: tensing up. Relaxation IS the performance.",
+                  "Develop near-maximal velocity in a long sprint zone &mdash; the primary speed capacity for backs and open-side players."
+                ) +
+                drill("Long Accelerations 50m",
+                  "4 sets",
+                  "5 min full between sets",
+                  "Standing start. Full controlled acceleration through the entire 50m. Think of a smooth ramp, not an explosion &mdash; no early peak. Gradual build that reaches maximum around 40&ndash;45m.",
+                  "Build acceleration capacity across full first-phase rugby distances (50m breakaway is the standard reference)."
+                ) +
+                `<div class="vol-tag">Session sprint volume: ~450m</div>`
+              )}
+              ${session("Sprint Session B &mdash; Alternate days from Session A",
+                drill("Ins and Outs 60m",
+                  "4 sets",
+                  "5 min full between sets",
+                  "Sprint hard for 10m &rarr; relax/float for 10m &rarr; sprint hard for 10m &rarr; float for 10m (repeat across 60m). During the float: stay TALL &mdash; do not brake, do not collapse posture. Speed should carry through the float. The sprint phases are 100%, not 90%.",
+                  "Trains the CNS to maintain speed through deliberate relaxation cycles &mdash; the skill of &lsquo;floating&rsquo; at pace without losing velocity."
+                ) +
+                drill("Build Runs 40m",
+                  "5 sets",
+                  "4 min between sets",
+                  "3-point start. Smooth, controlled acceleration from the start, reaching 95% effort by 35m. Even ramp throughout &mdash; don&rsquo;t peak at 20m and fade. Think of building a wave, not a spike.",
+                  "Practice smooth velocity build with controlled mechanical progression &mdash; transfers directly to long running lanes in rugby."
+                ) +
+                `<div class="vol-tag">Session sprint volume: ~460m</div>`
+              )}
+              ${session("Gym &mdash; Lower Power (separate day from sprints)",
+                drill("Hang Power Clean",
+                  "4 sets &times; 4 reps @ 65% 1RM",
+                  "3 min between sets",
+                  "Start from hip crease. Violent hip extension (think &lsquo;jump&rsquo;), shrug and pull under quickly, receive in quarter squat. Bar stays close to body throughout. This is a power movement &mdash; it should look explosive, not mechanical.",
+                  "Total body explosive power &mdash; highest gym exercise transfer to sprint and tackle acceleration."
+                ) +
+                drill("Back Squat",
+                  "4 sets &times; 5 reps @ 65% 1RM",
+                  "2.5 min between sets",
+                  "Controlled 3-sec descent, brief pause at bottom, VIOLENT concentric. The intent is maximal even though the load isn&rsquo;t. Belt if needed at this loading.",
+                  "Lower body strength with sub-maximal intent &mdash; power development without CNS burnout."
+                ) +
+                drill("Single-Leg RDL",
+                  "3 sets &times; 8 reps each leg",
+                  "90 sec between sets",
+                  "Slight knee bend on working leg, hinge from hip, maintain flat back throughout. Feel the hamstring load at the bottom. Control the balance &mdash; don&rsquo;t rush.",
+                  "Unilateral hamstring strength and proprioception &mdash; injury prevention and single-leg sprint force production."
+                ) +
+                drill("Lateral Band Walk",
+                  "3 sets &times; 15 each direction",
+                  "60 sec between sets",
+                  "Band just above knees. Stay in half-squat position throughout. Step laterally without allowing the knees to cave inward or the hips to rise. Slow, deliberate steps.",
+                  "Gluteus medius activation &mdash; lateral hip stability essential for change of direction and deceleration."
+                ) +
+                drill("Box Jump",
+                  "3 sets &times; 5 reps",
+                  "2 min between sets",
+                  "Full arm swing, drive through triple extension (ankle, knee, hip). Land softly &mdash; absorb with bent knees and hips, not stiff ankles. Focus on landing mechanics equally to the jump.",
+                  "Reactive lower body power and safe landing pattern &mdash; the landing trains the deceleration mechanics needed for COD."
+                )
+              )}
+              ${session("Gym &mdash; Upper + Core (separate day from sprints)",
+                drill("Push Press",
+                  "4 sets &times; 5 reps",
+                  "2.5 min between sets",
+                  "Dip knees slightly, violent leg drive to initiate bar off shoulders, press overhead as legs extend fully. Lower under control &mdash; don&rsquo;t dump the bar back to shoulders.",
+                  "Explosive overhead pressing combining leg drive with upper body power &mdash; total force output."
+                ) +
+                drill("Weighted Pull-Up",
+                  "4 sets &times; 5 reps",
+                  "2.5 min between sets",
+                  "Full dead hang at bottom. Drive elbows down to ribcage. No kipping &mdash; strict reps only. Add load via belt or vest once 5 reps is comfortable.",
+                  "Upper body pulling strength under progressive load &mdash; rugby athleticism and shoulder health."
+                ) +
+                drill("Copenhagen Plank",
+                  "3 sets &times; 20 sec each side",
+                  "60 sec between sets",
+                  "Top foot on bench, bottom leg off ground. Keep hips level &mdash; don&rsquo;t let the top hip drop. The working muscles are adductors and lateral core.",
+                  "Adductor and lateral core strength &mdash; groin injury prevention essential in rugby."
+                ) +
+                drill("Rotational Med Ball Slam",
+                  "3 sets &times; 8 each side",
+                  "60 sec between sets",
+                  "Rotate hips first, then torso, then arms. Slam through the ball &mdash; full range of rotation. Catch and repeat immediately.",
+                  "Rotational power development &mdash; direct transfer to tackle, pass, and contact body position."
+                ) +
+                drill("Dead Bug",
+                  "3 sets &times; 10 each side",
+                  "60 sec between sets",
+                  "Lower back pressed into floor throughout. Slowly lower opposite arm and leg (3 sec), return. The second your back arches, you&rsquo;ve lost it. Stop and reset.",
+                  "Anti-extension core stability &mdash; protects the spine under high-velocity sprint and contact loading."
+                )
+              )}
+              ${CD}
+            </div>`
+          },
+          {
+            label: "Weeks 3\u20134",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note"><strong>Progression from Weeks 1&ndash;2:</strong> Flying sprint distance extends to 50m. Add 1 set per sprint drill. Rest extended to 5&ndash;6 min between all max efforts. Quality is the only goal &mdash; fewer, faster reps over more volume.</div>
+              ${WU}
+              ${session("Sprint Session A &mdash; Upgraded",
+                drill("Flying Sprints 50m (extended from 40m)",
+                  "6 sets (up from 5)",
+                  "5&ndash;6 min full between sets",
+                  "Same build-up approach but now 50m zone. The extra 10m means you need to hold mechanics further into fatigue. Arm mechanics at 40&ndash;50m is where most athletes lose form &mdash; keep elbows driving back, stay tall.",
+                  "Extended max velocity zone &mdash; builds the capacity to hold top speed for the full length of a rugby breakaway."
+                ) +
+                drill("Long Accelerations 50m",
+                  "5 sets (up from 4)",
+                  "5 min full between sets",
+                  "Same cues. Extra set challenges the ability to maintain mechanical quality late in the session.",
+                  "Increased acceleration volume at full distance."
+                ) +
+                `<div class="vol-tag">Session sprint volume: ~600m</div>`
+              )}
+              ${session("Sprint Session B &mdash; Upgraded",
+                drill("Ins and Outs 60m",
+                  "5 sets (up from 4)",
+                  "5&ndash;6 min between sets",
+                  "Same cues. Consider extending to 80m if float phases are being maintained cleanly.",
+                  "Increased volume on relaxation-speed maintenance training."
+                ) +
+                drill("Build Runs 40m",
+                  "6 sets (up from 5)",
+                  "4&ndash;5 min between sets",
+                  "Same cues. Add 1 set &mdash; consistency of the ramp is the measure.",
+                  "Increased volume on smooth velocity build."
+                ) +
+                `<div class="vol-tag">Session sprint volume: ~540m</div>`
+              )}
+              ${session("Gym Progression &mdash; Weeks 3&ndash;4",
+                drill("All Main Compound Lifts",
+                  "Add 1 working set. Increase load 5%.",
+                  "Same rest periods",
+                  "Hang power clean: 5&times;4. Back squat: 5&times;5. Push press: 5&times;5. Weighted pull-up: 5&times;5. All accessories same as Weeks 1&ndash;2.",
+                  "Progressive overload &mdash; small consistent increases drive adaptation without accumulated fatigue derailing sprint sessions."
+                )
+              )}
+              ${CD}
+            </div>`
+          }
+        ]
+      },
+
+      // ══════════════════════════════════════════════════════════
+      // PLAN 3 — Phase 3: Max Velocity
+      // ══════════════════════════════════════════════════════════
+      {
+        id: 3,
+        title: "Phase 3 \u2014 Max Velocity",
+        category: "rugby",
+        categoryLabel: "Rugby",
+        difficulty: "advanced",
+        weeks: 4,
+        description: "4-week peak phase targeting true maximum velocity. Sam Portland Phase 3 + World Rugby Passport max velocity protocols. Flying sprints, ins and outs, and the Portland seated arm action drill.",
+        tabs: [
+          {
+            label: "Overview",
+            html: `<div class="plan-tab-panels">
+              <div class="plan-note"><strong>SOURCE:</strong> Sam Portland Phase 3 + World Rugby Passport max velocity session</div>
+              <div class="prog-note">
+                <strong>Prerequisite:</strong> Complete Phase 1 and Phase 2 before starting this plan. The acceleration mechanics from both previous phases feed directly into max velocity quality.<br><br>
+                <strong>What changes at max velocity:</strong> At top speed, the body is in &lsquo;fly wheel&rsquo; mode &mdash; the goal is to maintain, not accelerate. The skill is relaxation. Tension kills top speed &mdash; loose hands, relaxed jaw, elbows driving back (not fists forward).<br><br>
+                <strong>Volume decreases, rest increases:</strong> Fewer reps at higher quality. 5&ndash;7 min rest between max velocity reps is not excessive &mdash; it&rsquo;s necessary. Running a max velocity rep on incomplete recovery is not max velocity training.<br><br>
+                <strong>Seated arm action drill:</strong> A real Sam Portland drill. Appears simple. Directly programs the arm mechanics that most athletes get wrong at top speed.
+              </div>
+            </div>`
+          },
+          {
+            label: "Weeks 1\u20132",
+            html: `<div class="plan-tab-panels">
+              ${WU}
+              ${session("Sprint Session A &mdash; 2&times; per week",
+                drill("Step-Over-Ankle Drill",
+                  "2 &times; 20m (technique, no rest)",
+                  "Walk back between reps",
+                  "Foot sweeps forward past the ankle in a cycling motion. Upright posture. This is NOT a skip &mdash; it&rsquo;s faster than a skip. Do not look down. Quick cycling rhythm, stay tall.",
+                  "Max velocity sprint mechanic drill &mdash; trains correct foot cycle and dorsiflexion at the ankle for ground contact."
+                ) +
+                drill("Step-Over-Knee Drill",
+                  "2 &times; 20m (technique, no rest)",
+                  "Walk back between reps",
+                  "Full high-knee cycle with aggressive push through the ground. Knee comes to hip height, foot folds under and cycles forward before striking. Tall, powerful posture throughout.",
+                  "Reinforces full leg cycle and ground-contact power at max speed."
+                ) +
+                drill("Flying Sprints 30m",
+                  "5 sets",
+                  "5 min full between sets",
+                  "20m build-up jog &rarr; 30m zone at ABSOLUTE maximum velocity. Tall posture, relaxed hands (imagine holding crisps without crushing them), violent elbow drive REARWARD. The single biggest mistake at max speed is tensing through the shoulders and arms. Tension costs 5&ndash;10% top speed.",
+                  "True max velocity development in a focused zone &mdash; the fastest speed the body trains at in this programme."
+                ) +
+                `<div class="vol-tag">Session sprint volume: ~390m (including build-ups)</div>`
+              )}
+              ${session("Sprint Session B &mdash; Ins and Outs",
+                drill("Ins and Outs 80m",
+                  "4 sets",
+                  "6 min full between sets",
+                  "Alternate 100% sprint and 80% float every 10m across 80m. Eight 10m segments: on-off-on-off-on-off-on-off. Stay TALL during float &mdash; do not brake or sink into a shuffle. Speed should carry. The 80% float is still fast running &mdash; it&rsquo;s controlled, not a jog.",
+                  "Max velocity maintenance training &mdash; teaches the body to hold top speed by cycling between full effort and deliberate relaxation."
+                ) +
+                drill("Flying Sprint 40m",
+                  "4 sets",
+                  "5 min between sets",
+                  "20m build-up &rarr; 40m zone at max. Same cues as Session A. Hold mechanics through the full 40m zone &mdash; the extra 10m (vs the 30m flying) is a challenge to maintenance.",
+                  "Extended max velocity zone with longer hold requirement."
+                ) +
+                `<div class="vol-tag">Session sprint volume: ~480m (including build-ups)</div>`
+              )}
+              ${session("Gym Session A &mdash; Power Lower (separate day from sprints)",
+                drill("Trap Bar Deadlift",
+                  "5 sets &times; 4 reps @ 60&ndash;65% 1RM",
+                  "3 min between sets",
+                  "Violent intent every rep. The bar should accelerate through the entire pull. Lower with control. Sub-maximal load, maximal power output.",
+                  "Power development maintenance &mdash; posterior chain base preserved through the peak phase."
+                ) +
+                drill("Romanian Deadlift",
+                  "3 sets &times; 8 reps",
+                  "2 min between sets",
+                  "Hinge from hips with neutral spine. Feel the stretch in hamstrings at the bottom. Drive hips through to full lockout at the top. Not a squat &mdash; all hip hinge.",
+                  "Hamstring eccentric loading maintenance &mdash; ongoing injury prevention and sprint-specific strength."
+                ) +
+                drill("Depth Jump",
+                  "3 sets &times; 5 reps",
+                  "3 min between sets",
+                  "Step off box (do NOT jump up first &mdash; step off). Land both feet simultaneously, then IMMEDIATELY rebound up as high as possible. Ground contact time should be minimal. Think &lsquo;hot floor&rsquo; &mdash; the ground burns. Quality over height.",
+                  "Reactive strength development &mdash; trains the stretch-shortening cycle for the brief ground contact phase at maximum speed."
+                ) +
+                drill("Single-Leg Leg Press",
+                  "3 sets &times; 10 reps each leg",
+                  "90 sec between sets",
+                  "Full depth, explosive push phase. Don&rsquo;t lock out completely at the top. One leg at a time, full focus.",
+                  "Unilateral lower body strength maintenance during the peak phase."
+                ) +
+                drill("Hip Flexor ISO Hold",
+                  "3 sets &times; 20 sec each leg",
+                  "60 sec between sets",
+                  "Stand tall. Drive one knee up to exactly 90&deg;. Hold without any support &mdash; don&rsquo;t grab the knee or lean on a wall. The knee should not drop below 90&deg;. This is harder than it sounds.",
+                  "Sprint-specific hip flexor activation and endurance &mdash; directly relevant to the top-position of the leg cycle at max velocity."
+                )
+              )}
+              ${session("Gym Session B &mdash; Upper + Arm Mechanics (separate day from sprints)",
+                drill("Bench Press",
+                  "4 sets &times; 5 reps @ 65%",
+                  "2.5 min between sets",
+                  "Explosive concentric. Bar touches chest and drives up immediately. Sub-maximal weight, maximal intent.",
+                  "Horizontal push strength maintenance."
+                ) +
+                drill("Weighted Dips",
+                  "3 sets &times; 8 reps",
+                  "2 min between sets",
+                  "Controlled lower (2 sec), explosive push back to top. Slight forward lean engages more chest. Add weight via belt.",
+                  "Tricep and chest pressing strength &mdash; shoulder health complement to heavy pressing."
+                ) +
+                drill("Face Pulls",
+                  "3 sets &times; 15 reps",
+                  "60 sec between sets",
+                  "Cable at face height. Pull to forehead, elbows above wrist level at finish. External rotation throughout. Controlled return. Never rush these.",
+                  "Posterior rotator cuff health &mdash; essential for contact sport longevity and shoulder integrity."
+                ) +
+                drill("Plank",
+                  "3 sets &times; 45 sec",
+                  "60 sec between sets",
+                  "Squeeze glutes, brace core, do not let hips sag or pike. Breathe through the set &mdash; do not hold your breath. Active tension throughout every second.",
+                  "Global core stability under sustained duration &mdash; maintains the rigid trunk needed for max velocity running."
+                ) +
+                drill("Seated Arm Action Drill",
+                  "8 min continuous",
+                  "No rest &mdash; this is a technique drill",
+                  "Sit upright against wall, legs extended. Simulate full sprint arm mechanics at speed: drive elbows BACK (not fists forward &mdash; this is the most common error), hands loose and relaxed (imagine holding a crisp), shoulders stay DOWN away from ears, rhythm is fast and consistent. This is a real Sam Portland drill &mdash; it builds the arm mechanics that determine max speed. 8 minutes is long enough to ingrain the pattern.",
+                  "Sprint arm drive mechanics at max velocity &mdash; direct transfer to flying sprint performance and relaxed high-speed running."
+                )
+              )}
+              ${CD}
+            </div>`
+          },
+          {
+            label: "Weeks 3\u20134",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note"><strong>Progression from Weeks 1&ndash;2:</strong> Ins and outs extend to 100m. Timed 30m flying sprint added for objective measurement. Rest increases to 6&ndash;7 min between max velocity reps. Volume does not increase &mdash; quality increases.</div>
+              ${WU}
+              ${session("Sprint Session A &mdash; Upgraded",
+                drill("Technique Drills (same as Weeks 1&ndash;2)",
+                  "Step-over-ankle 2&times;20m + Step-over-knee 2&times;20m",
+                  "Walk back",
+                  "Same cues. These are fixed &mdash; maintain as warm-up for sprint mechanics.",
+                  "Maintain max velocity sprint mechanics at the neuromotor level."
+                ) +
+                drill("Flying Sprints 30m &mdash; Timed",
+                  "5 sets",
+                  "6&ndash;7 min full between sets",
+                  "Same cues as Weeks 1&ndash;2 but timed from the start of the 30m zone. Record your time every set. Aim for consistency across all 5 &mdash; the fastest rep is less important than the most consistent set.",
+                  "Introduce objective measurement &mdash; timed reps reveal whether max velocity is actually being reached and maintained."
+                )
+              )}
+              ${session("Sprint Session B &mdash; Upgraded",
+                drill("Ins and Outs 100m (extended from 80m)",
+                  "4 sets",
+                  "6&ndash;7 min full between sets",
+                  "Same on/off pattern across 100m &mdash; now 10 segments. The final two sprint phases at 80&ndash;100m are where mechanics break down for most athletes. Stay tall, keep elbow drive, do not let the chin push forward.",
+                  "Extended max velocity maintenance &mdash; the longest relaxation-speed training stimulus in the programme."
+                ) +
+                drill("Flying Sprint 40m",
+                  "4 sets",
+                  "5&ndash;6 min between sets",
+                  "Same cues as Weeks 1&ndash;2.",
+                  "Maintained max velocity zone work."
+                ) +
+                `<div class="vol-tag">Session sprint volume: ~580m</div>`
+              )}
+              ${session("Gym &mdash; Maintained",
+                drill("All Gym Sessions",
+                  "Same structure as Weeks 1&ndash;2",
+                  "Same rest",
+                  "No load increase in Weeks 3&ndash;4. The sprint sessions are at peak intensity &mdash; gym is maintenance only. Adding gym stress now would compromise sprint quality. Stay sub-maximal and focused.",
+                  "Strength maintenance in the peak velocity phase without adding CNS load."
+                )
+              )}
+              ${CD}
+            </div>`
+          }
+        ]
+      },
+
+      // ══════════════════════════════════════════════════════════
+      // PLAN 4 — Reactive Agility Development
+      // ══════════════════════════════════════════════════════════
+      {
+        id: 4,
+        title: "Reactive Agility Development",
+        category: "rugby",
+        categoryLabel: "Rugby",
+        difficulty: "intermediate",
+        weeks: 6,
+        description: "6-week agility plan progressing from deceleration mechanics through pre-planned COD drills to fully reactive partner-cue agility. Built on World Rugby Passport protocols and reactive agility programming principles.",
+        tabs: [
+          {
+            label: "Overview",
+            html: `<div class="plan-tab-panels">
+              <div class="plan-note"><strong>SOURCE:</strong> World Rugby Passport agility protocol + reactive agility programming</div>
+              <div class="prog-note">
+                <strong>Key distinction:</strong> True agility = deceleration + reactive change of direction under real-time stimulus. Speed ladders train foot speed (valuable). Cone drills train planned COD. Only partner-cue reactive drills train actual game agility. This plan builds all three, in the right order.<br><br>
+                <strong>Why deceleration first:</strong> Most COD injuries happen during deceleration, not the turn. Athletes who can&rsquo;t brake efficiently compensate with wide, arcing turns &mdash; slow, and injury-prone. Fix the brake before the steer.<br><br>
+                <strong>Programme structure:</strong><br>
+                Weeks 1&ndash;2: Deceleration mechanics + foot speed basics<br>
+                Weeks 3&ndash;4: Change of direction speed &mdash; pre-planned patterns<br>
+                Weeks 5&ndash;6: Reactive agility &mdash; responds to live cue, not predetermined direction<br>
+                Gym 2&times; per week throughout all 6 weeks
+              </div>
+            </div>`
+          },
+          {
+            label: "Weeks 1\u20132",
+            html: `<div class="plan-tab-panels">
+              ${WU}
+              ${session("Session A &mdash; Deceleration Mechanics + Pre-Planned COD",
+                drill("Controlled Deceleration Drill",
+                  "6 reps",
+                  "90 sec between reps",
+                  "Sprint 15m at 80% &rarr; stop EXACTLY on the cone. Not before it. Not after it. ON it. Low centre of gravity as you brake, hips back, weight through the heels. Coaching cue: &lsquo;Sprint to stop, not stop to sprint.&rsquo; Never approach the cone with the body already braking early.",
+                  "Teach the body to brake efficiently with low COM &mdash; the foundation that every change of direction is built on."
+                ) +
+                drill("T-Drill (Pre-Planned)",
+                  "4 reps each direction",
+                  "90 sec between reps",
+                  "Set 4 cones in a T: start cone, 10m forward to centre cone, 5m right cone, 5m left cone. Sprint to centre, shuffle right 5m, shuffle left 10m, shuffle right 5m, backpedal to start. Stay LOW on all lateral shuffles &mdash; do not stand upright. Touch each cone with your hand.",
+                  "Introduce multi-directional movement pattern with sprint, lateral shuffle, and backpedal components."
+                ) +
+                drill("Box Drill",
+                  "3 sets &times; 4 reps",
+                  "90 sec between reps / 3 min between sets",
+                  "4 cones in a 5m square. Sprint forward to far cone &rarr; lateral shuffle right &rarr; backpedal to opposite corner &rarr; lateral shuffle left back to start. Keep body position LOW throughout every movement segment &mdash; resisting the urge to stand upright between transitions is the main challenge.",
+                  "Multi-directional movement at moderate intensity &mdash; builds movement quality and low COM habit."
+                )
+              )}
+              ${session("Session B &mdash; Foot Speed",
+                drill("Agility Ladder &mdash; Single Foot Each Box",
+                  "3 &times; full ladder length",
+                  "60 sec between reps",
+                  "Run through with one foot in each box. Look forward, not at the ladder. Start slow &mdash; accuracy first. Build speed over 3 sets. Quick ground contacts.",
+                  "Basic foot speed and coordination. The ladder trains contact time and rhythm, not game agility. Both are useful."
+                ) +
+                drill("Agility Ladder &mdash; Lateral Shuffle",
+                  "3 &times; full ladder length",
+                  "60 sec between reps",
+                  "Turn sideways to the ladder. Both feet enter each box. Stay low &mdash; do not stand up. Feet move fast, body moves slowly relative to feet.",
+                  "Lateral foot speed and coordination."
+                ) +
+                drill("Agility Ladder &mdash; Icky Shuffle",
+                  "3 &times; full ladder length",
+                  "60 sec between reps",
+                  "2-in-1-out lateral pattern: both feet in box, one foot out to side, both feet in next box. Accuracy before speed. If the pattern is breaking down, slow down. Watch the box, not your feet.",
+                  "Complex foot speed coordination &mdash; improves neural patterning for rapid multi-directional steps."
+                ) +
+                drill("Cone Weave 20m",
+                  "3 sets &times; 3 reps",
+                  "60 sec between reps",
+                  "5 cones 2m apart in a straight line. Weave through using sharp body lean and hip drive to turn. Do not slow down before cones &mdash; stay committed to the turn. Decelerate on the approach if needed, but don&rsquo;t anticipate the brake too early.",
+                  "Curved change of direction &mdash; develops the ability to maintain speed through directional changes."
+                )
+              )}
+              ${CD}
+            </div>`
+          },
+          {
+            label: "Weeks 3\u20134",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note"><strong>Weeks 3&ndash;4 focus:</strong> COD speed &mdash; faster patterns, sharper turns, timed performance. The mechanics from Weeks 1&ndash;2 are now tested at higher intensities.</div>
+              ${WU}
+              ${session("Change of Direction Speed Session",
+                drill("5-10-5 Pro Agility Drill",
+                  "6 reps &times; 2 directions",
+                  "2 min between reps",
+                  "Straddle the centre line. Sprint 5m right, TOUCH the ground with your hand (forces low body position), sprint 10m left, touch ground, sprint 5m back through centre. Touch with the hand &mdash; not just the foot. Timing starts when you break the centre line.",
+                  "High-intensity COD with both acceleration and deceleration demands in a short space &mdash; one of the most transfer-relevant drills for rugby."
+                ) +
+                drill("L-Drill",
+                  "5 reps each side",
+                  "2 min between reps",
+                  "3 cones: start, 5m forward, 5m to the side (forming an L). Sprint 5m to first cone, sharp turn, sprint 5m across to corner cone, loop around end cone, sprint back through. Sharp turns, not wide arcs. Plant and drive.",
+                  "Acute-angle change of direction with acceleration, deceleration, and body control."
+                ) +
+                drill("Illinois Agility Course",
+                  "3 timed trials",
+                  "3 min between trials",
+                  "Start prone. Sprint full course: 10m straight, U-turn, 5m slalom through 4 cones, U-turn, 10m straight. This is the standardised agility benchmark. Record your time every trial. Target: improve time session-over-session.",
+                  "Standardised COD assessment and training stimulus &mdash; enables objective tracking of agility improvement."
+                )
+              )}
+              ${session("Foot Speed Session (Continuation from Weeks 1&ndash;2)",
+                drill("All Ladder Drills",
+                  "Single/lateral/icky: 3 &times; each",
+                  "45 sec between reps",
+                  "Increase speed target from Weeks 1&ndash;2. Accuracy should be maintained at a higher pace by now.",
+                  "Build on neural patterning from Weeks 1&ndash;2 at higher speed."
+                ) +
+                drill("Cone Weave 20m &mdash; Timed",
+                  "3 sets &times; 3 timed reps",
+                  "45 sec between reps",
+                  "Same course as Weeks 1&ndash;2 but now timed. Record your fastest rep each set.",
+                  "Introduce objective measurement on the weave &mdash; speed now, not just accuracy."
+                )
+              )}
+              ${CD}
+            </div>`
+          },
+          {
+            label: "Weeks 5\u20136",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note"><strong>Weeks 5&ndash;6 focus:</strong> Reactive agility &mdash; responding to a live external cue. This is the key distinction from all previous work. The direction is NOT predetermined. The athlete must perceive, decide, and move. This is what game agility actually requires.</div>
+              ${WU}
+              ${session("Reactive Agility Session (partner required)",
+                drill("Reactive T-Drill",
+                  "6 reps",
+                  "2 min between reps",
+                  "Same cone setup as T-drill. Sprint to centre cone. ONLY after you reach the centre cone does your partner point left or right. You cannot know the direction in advance. React and go. This one change &mdash; uncertainty &mdash; is what separates this drill from all the planned work before it.",
+                  "True reactive agility &mdash; combines deceleration, perception, decision, and acceleration under time pressure."
+                ) +
+                drill("Shadow Drill",
+                  "6 rounds &times; 30 sec on / 30 sec off",
+                  "30 sec between rounds (built in)",
+                  "2 players face each other 3m apart. One player leads &mdash; moves in any direction. The other mirrors every movement in real time. The follower cannot predict &mdash; only react. Maximum effort during the 30-sec work periods. The leader should vary speed and direction unpredictably.",
+                  "Reactive agility under real-time visual stimulus &mdash; the closest training environment to actual game agility."
+                ) +
+                drill("Colour Cone Reaction",
+                  "3 sets &times; 8 calls per set",
+                  "2 min between sets",
+                  "5 different coloured cones placed in a 5m radius around an athlete. Partner calls a colour. Athlete sprints to that cone and back to centre. No looking ahead &mdash; react only. Partner should vary timing between calls (not a metronome rhythm).",
+                  "Multi-directional reactive acceleration in unpredictable patterns &mdash; direct game transfer."
+                )
+              )}
+              ${session("Pre-Planned COD (maintained from Weeks 3&ndash;4)",
+                drill("5-10-5 + L-Drill",
+                  "4 reps each",
+                  "90 sec between reps",
+                  "Same as Weeks 3&ndash;4. Maintained for COD speed base &mdash; the reactive work builds on top of this.",
+                  "Maintain planned COD speed while reactive work introduces the perceptual layer."
+                )
+              )}
+              ${CD}
+            </div>`
+          },
+          {
+            label: "Gym (All 6 Weeks)",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note"><strong>Gym programme:</strong> 2&times; per week throughout all 6 weeks. On days separate from agility sessions. This gym work directly supports deceleration capacity, landing mechanics, and COD injury prevention.</div>
+              ${session("Gym Session &mdash; 2&times; per week",
+                drill("Trap Bar Deadlift",
+                  "4 sets &times; 5 reps",
+                  "3 min between sets",
+                  "Sub-maximal load (~65% 1RM), maximal intent. Bar should accelerate through the pull. Maintain this through all 6 weeks.",
+                  "Posterior chain power base &mdash; supports every COD and deceleration demand."
+                ) +
+                drill("Box Jumps",
+                  "4 sets &times; 5 reps",
+                  "2 min between sets",
+                  "Full arm swing, triple extension. Land in athletic position &mdash; do NOT collapse the knees inward or forward. Absorb with bent hips and knees. Step down, don&rsquo;t jump down. Landing mechanics are as important as the jump.",
+                  "Reactive lower body power and landing mechanics &mdash; deceleration training in the vertical plane."
+                ) +
+                drill("Single-Leg Squat",
+                  "3 sets &times; 8 reps each leg",
+                  "90 sec between sets",
+                  "Foot slightly in front of centre of mass. Controlled 3-sec descent, drive through the whole foot to stand. Do not let the knee collapse inward. Use a box or bench behind you for depth reference if needed.",
+                  "Unilateral strength &mdash; transfers to every COD plant and cut."
+                ) +
+                drill("Lateral Band Walk",
+                  "3 sets &times; 15 each direction",
+                  "60 sec between sets",
+                  "Band just above knees. Stay in half-squat. Controlled lateral steps. Don&rsquo;t bounce up and down between steps.",
+                  "Hip abductor strength for lateral stability &mdash; reduces valgus collapse in cutting movements."
+                ) +
+                drill("Nordic Hamstring Curl",
+                  "3 sets &times; 6 reps",
+                  "3 min between sets",
+                  "3-sec eccentric. Fight gravity all the way down. The slow lowering is the exercise. This is the single most important injury prevention drill for decelerating athletes.",
+                  "Eccentric hamstring loading &mdash; primary protection against hamstring strain during deceleration and reactive direction change."
+                ) +
+                drill("Copenhagen Plank",
+                  "3 sets &times; 20 sec each side",
+                  "60 sec between sets",
+                  "Top foot on bench, hips level throughout. The adductors of the top leg are working to hold position.",
+                  "Adductor and lateral core strength &mdash; groin injury prevention in lateral movement patterns."
+                )
+              )}
+            </div>`
+          }
+        ]
+      },
+
+      // ══════════════════════════════════════════════════════════
+      // PLAN 5 — Aerobic Base: MAS & Bronco Conditioning
+      // ══════════════════════════════════════════════════════════
+      {
+        id: 5,
+        title: "Aerobic Base \u2014 MAS & Bronco Conditioning",
+        category: "rugby",
+        categoryLabel: "Rugby",
+        difficulty: "intermediate",
+        weeks: 6,
+        description: "6-week aerobic development plan using Dan Baker MAS methodology and World Rugby Bronco protocols. Find your MAS, train at and above it, and build the aerobic engine that allows full-speed rugby from first whistle to last.",
+        tabs: [
+          {
+            label: "Overview + MAS Test",
+            html: `<div class="plan-tab-panels">
+              <div class="plan-note"><strong>SOURCE:</strong> Dan Baker MAS methodology, World Rugby Passport MAS protocols, Bronco test preparation</div>
+              <div class="prog-note">
+                <strong>What is MAS?</strong> Maximal Aerobic Speed &mdash; the slowest running speed at which your body reaches maximum oxygen consumption (VO2max). Training at and above your MAS forces your aerobic system to adapt upwards. A higher MAS means you run faster, for longer, and recover quicker between sprint efforts.<br><br>
+                <strong>Why this matters for rugby:</strong> The average rugby player covers 7&ndash;8km per match. Most of that is sub-maximal, but the ability to sprint repeatedly at the end of the game depends entirely on the aerobic base built in pre-season.<br><br>
+                <strong>Programme structure:</strong><br>
+                Weeks 1&ndash;2: Aerobic Grid Method (100% + 70% MAS)<br>
+                Weeks 3&ndash;4: Eurofit Method (120% MAS) &mdash; above VO2max<br>
+                Weeks 5&ndash;6: Bronco prep + Tabata<br>
+                All 6 weeks: Zone 2 steady state 1&times; per week
+              </div>
+              <div class="prog-note">
+                <strong>MAS TEST PROTOCOL &mdash; Complete before starting Week 1. Retest at start of Week 4.</strong><br><br>
+                Run as far as possible in exactly 5 minutes on a flat surface (track or flat road).<br>
+                MAS (m/s) = distance covered (metres) &divide; 300 seconds<br><br>
+                Example: Run 1,400m in 5 min &rarr; MAS = 1400 &divide; 300 = <strong>4.67 m/s</strong><br>
+                Example: Run 1,200m in 5 min &rarr; MAS = 1200 &divide; 300 = <strong>4.00 m/s</strong><br><br>
+                Keep this number. All session paces below are percentages of YOUR MAS. The plan only works if you run at the correct personalised paces.
+              </div>
+            </div>`
+          },
+          {
+            label: "Weeks 1\u20132",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note">
+                <strong>Method: Aerobic Grid (100% MAS + 70% MAS)</strong><br><br>
+                Set up a rectangle on the pitch with these dimensions:<br>
+                Long side = your MAS &times; 15 seconds (distance covered at full MAS pace in 15 sec)<br>
+                Short side = your MAS &times; 0.70 &times; 15 seconds (distance at 70% MAS in 15 sec)<br><br>
+                Example (MAS = 4.67 m/s): Long side = 4.67 &times; 15 = <strong>70m</strong>. Short side = 3.27 &times; 15 = <strong>49m</strong>.<br>
+                Mark these distances with cones or tape. You will run this rectangle continuously during the work sets.
+              </div>
+              ${WU}
+              ${session("Session A (2&times; per week on non-consecutive days)",
+                drill("Aerobic Grid Running",
+                  "3 sets &times; 4 min continuous running",
+                  "4 min complete rest between sets",
+                  "Run the rectangle continuously: long sides at 100% MAS pace, short sides at 70% MAS pace. Use the transitions (corners) as your shift between paces. This is precision running &mdash; pace the long sides, don&rsquo;t sprint them. If you&rsquo;re significantly drifting from your MAS pace, recalibrate on the next lap. Total work time per session: 12 min. Aerobic, not glycolytic.",
+                  "Sustained aerobic power training at and around VO2max intensity. The alternating paces &mdash; hard/easy within the same run &mdash; force the aerobic system to adapt without the athlete ever fully recovering."
+                )
+              )}
+              ${session("Zone 2 Steady State (1&times; per week &mdash; applies all 6 weeks)",
+                drill("Easy Continuous Run",
+                  "35&ndash;50 min",
+                  "None &mdash; continuous effort",
+                  "Conversational pace &mdash; if you cannot hold a complete sentence, slow down. This is not a time trial. This is zone 2: below 70% max heart rate. Many athletes go too fast on easy days and too slow on hard days. Fix this.",
+                  "Aerobic base building: capillary density, mitochondrial development, fat oxidation, and active recovery. The foundation that everything else builds on."
+                )
+              )}
+              ${CD}
+            </div>`
+          },
+          {
+            label: "Weeks 3\u20134",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note">
+                <strong>Method: Eurofit Intervals (120% MAS)</strong><br><br>
+                Work: 15 seconds at 120% MAS. Rest: 15 seconds passive (complete stop).<br>
+                Distance per rep = MAS &times; 1.2 &times; 15 seconds<br><br>
+                Example (MAS = 4.67 m/s): 4.67 &times; 1.2 &times; 15 = <strong>84m per rep</strong>.<br>
+                Mark out this distance. Sprint it in 15 sec exactly, stop for 15 sec, repeat.<br><br>
+                This method works ABOVE VO2max. It is deliberately hard. The 15-sec rest is enough to partially recover &mdash; not fully. That&rsquo;s the point.
+              </div>
+              ${WU}
+              ${session("Session A &mdash; Eurofit (2&times; per week)",
+                drill("Eurofit Intervals at 120% MAS",
+                  "2 sets &times; 5 min (10 reps of 15 sec on / 15 sec off per set)",
+                  "3 min full rest between the 2 sets",
+                  "15 sec at 120% MAS should feel VERY hard &mdash; you should not be able to speak during the effort. Use the 15-sec rest completely. Do not start the next rep early. Across the 2 sets (20 reps total), pace control matters &mdash; don&rsquo;t die on rep 14 because you went too hard on rep 3. If pace drops significantly across both sets, reduce to 115% MAS this week.",
+                  "This drives the most powerful adaptation to aerobic capacity available through running. Working above VO2max &mdash; even briefly &mdash; forces cardiac output adaptations that below-MAS training cannot achieve."
+                )
+              )}
+              ${session("Zone 2 Steady State (same as Weeks 1&ndash;2)",
+                drill("Easy Continuous Run",
+                  "35&ndash;50 min",
+                  "None &mdash; continuous",
+                  "Same as Weeks 1&ndash;2. Conversational pace. Do not confuse this with the Eurofit sessions &mdash; the contrast between them is the point.",
+                  "Aerobic base maintenance and recovery."
+                )
+              )}
+              ${CD}
+            </div>`
+          },
+          {
+            label: "Weeks 5\u20136",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note"><strong>Weeks 5&ndash;6:</strong> Bronco simulation and Tabata &mdash; directly preparing for the rugby aerobic benchmark and building anaerobic capacity for the final stages of matches.</div>
+              ${WU}
+              ${session("Session A &mdash; Bronco Simulation (2&times; per week)",
+                drill("Bronco Set",
+                  "3 sets &times; full shuttle",
+                  "5 min full rest between sets",
+                  "Set up cones at 0m, 20m, 40m, and 60m. Run: 20m out, 20m back, 40m out, 40m back, 60m out, 60m back &mdash; touching and turning at each cone. Complete each set as fast as possible. Record your time every set. Touch cones with your hand &mdash; forces genuine deceleration. Target: sub-5:30 total (3 sets combined) for backs. Forwards target 6:00. Do not pace the first set &mdash; race it.",
+                  "Direct Bronco fitness test preparation &mdash; the standard rugby aerobic benchmark. The specific distances also match common rugby sprint patterns."
+                ) +
+                drill("Tabata Sprint",
+                  "8 rounds &times; (20 sec max effort / 10 sec rest). 2 sets total.",
+                  "3 min full rest between the 2 sets",
+                  "Use a 30&ndash;40m stretch of pitch. Sprint at max effort for 20 sec. The distance covered in each rep will decrease across 8 rounds &mdash; that&rsquo;s normal and expected. Round 8 should hurt. Round 1 should not be significantly faster than Round 4 &mdash; don&rsquo;t go out too hard.",
+                  "Anaerobic capacity for end-of-game and high-intensity repeated efforts &mdash; the metabolic demand of a driving maul or repeated carries late in a match."
+                )
+              )}
+              ${session("Zone 2 Steady State (same as all previous weeks)",
+                drill("Easy Continuous Run",
+                  "40&ndash;50 min (slightly longer than earlier weeks)",
+                  "None",
+                  "Conversational pace. By Week 5, this should feel easier than it did in Week 1 &mdash; that&rsquo;s the aerobic base working.",
+                  "Aerobic maintenance, active recovery, and base development."
+                )
+              )}
+              ${CD}
+            </div>`
+          }
+        ]
+      },
+
+      // ══════════════════════════════════════════════════════════
+      // PLAN 6 — Anaerobic Conditioning: Repeated Sprint Ability
+      // ══════════════════════════════════════════════════════════
+      {
+        id: 6,
+        title: "Anaerobic Conditioning \u2014 Repeated Sprint Ability",
+        category: "rugby",
+        categoryLabel: "Rugby",
+        difficulty: "advanced",
+        weeks: 4,
+        description: "4-week repeated sprint training (RST) block. Short all-out sprints with intentionally incomplete recovery. Builds the ability to maintain sprint quality under accumulating fatigue \u2014 the specific energy demand of rugby.",
+        tabs: [
+          {
+            label: "Overview",
+            html: `<div class="plan-tab-panels">
+              <div class="plan-note"><strong>SOURCE:</strong> Repeated Sprint Training (RST) &mdash; shown to outperform traditional HIIT for VO2max, lactate clearance, and anaerobic peak power in rugby players</div>
+              <div class="prog-note">
+                <strong>RST vs speed work:</strong> Speed work uses full rest (3&ndash;5 min) to ensure quality sprints &mdash; the goal is maximal output. RST uses short rest (15&ndash;30 sec) to deliberately accumulate fatigue &mdash; the goal is sprint quality under fatigue. These are different physiological goals and must not be confused.<br><br>
+                <strong>Match relevance:</strong> A rugby player sprints approximately 30&ndash;50 times per match, most with only partial recovery. The ability to maintain sprint power in the 70th minute is an RST quality, not a max speed quality.<br><br>
+                <strong>Prerequisite:</strong> A solid aerobic base (ideally after Plan 5 or equivalent). Players starting RST on a poor aerobic base will see limited improvement because the aerobic system&rsquo;s recovery capacity between reps is what drives the adaptation.
+              </div>
+            </div>`
+          },
+          {
+            label: "Weeks 1\u20132",
+            html: `<div class="plan-tab-panels">
+              ${WU}
+              ${session("Session A &mdash; RST Protocol (2&times; per week)",
+                drill("RST Sprints",
+                  "3 sets &times; 6 &times; 30m at 100% effort",
+                  "20 sec between reps / 3 min between sets",
+                  "The 20-sec rest is short. That is the entire point. You will feel fatigue accumulate across the 6 reps within each set. Sprint at 100% effort regardless &mdash; do not conserve. The adaptation occurs specifically in the fatigue zone. By rep 5&ndash;6, split times will be slower than rep 1 &mdash; this is expected. Record the difference. As training progresses, the drop-off decreases.",
+                  "Repeated sprint capacity &mdash; training the ability to maintain sprint output under accumulating metabolic fatigue. The defining physical quality for late-game rugby."
+                ) +
+                drill("Bronco Set",
+                  "2 sets &times; full 20m-40m-60m-40m-20m shuttle",
+                  "4 min between sets",
+                  "Touch each cone with your hand. Complete as fast as possible. Note your time each set. In Weeks 3&ndash;4, a third set is added &mdash; compare your Weeks 1&ndash;2 times as the baseline.",
+                  "Game-specific aerobic-anaerobic conditioning &mdash; the Bronco distances match common rugby movement patterns."
+                ) +
+                drill("Sprint Fartlek",
+                  "10 min continuous run",
+                  "No formal rest",
+                  "Zone 2 base pace throughout (conversational). Every 45&ndash;60 sec, perform a 10-sec sprint at maximum effort, then immediately return to Zone 2 pace. The sprint timing is random &mdash; vary it. Do not walk between sprints. The Zone 2 base pace must be maintained between efforts.",
+                  "Game energy system simulation &mdash; the combination of sustained aerobic running punctuated by random sprint demands is the closest training equivalent to open-play rugby."
+                )
+              )}
+              ${session("Session B &mdash; Separate day from Session A",
+                drill("Hill Sprints 40m (or resistance band if no hill available)",
+                  "6 &times; 40m",
+                  "2 min between reps",
+                  "Drive hard from the bottom of the hill. Sprint mechanics apply uphill &mdash; arm drive is especially important when fighting gradient. If using a flat with a resistance band at hips: same intent, same drive mechanics. Full recovery between each rep.",
+                  "Anaerobic power and acceleration capacity under external resistance &mdash; builds force output that translates to flat-surface sprint power."
+                ) +
+                drill("5-10-5 Shuttle Repeats",
+                  "6 reps",
+                  "30 sec between reps",
+                  "Standard 5-10-5 pattern (touch lines at 5m right, 10m left, 5m back through centre). The 30-sec rest keeps lactate elevated between reps. Do not let the turns widen under fatigue &mdash; sharp COD even when tired is the specific training goal.",
+                  "Anaerobic COD capacity &mdash; maintaining agility quality under metabolic stress replicates the broken-field running demands of rugby."
+                ) +
+                drill("100m Repeats",
+                  "10 &times; 100m at 85% effort",
+                  "60 sec walk rest between reps",
+                  "85% effort &mdash; harder than comfortable, not a sprint. Consistent pace across all 10 reps is the goal &mdash; faster early and dying late defeats the purpose. The 60-sec rest keeps blood lactate elevated. By rep 8, it should feel hard but sustainable.",
+                  "Lactate threshold training &mdash; the aerobic-anaerobic crossover capacity critical for sustained high-intensity rugby."
+                )
+              )}
+              ${CD}
+            </div>`
+          },
+          {
+            label: "Weeks 3\u20134",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note">
+                <strong>Progression from Weeks 1&ndash;2:</strong><br>
+                RST: 8 &times; 30m (up from 6) with same 20-sec rest &mdash; 2 extra reps within each set increases the depth of the fatigue stimulus.<br>
+                Bronco: Add a 3rd set (up from 2). Measure total time for all 3 sets.<br>
+                100m repeats: 12 reps (up from 10).<br>
+                Hill sprints and 5-10-5: same as Weeks 1&ndash;2.<br>
+                Session intensity increases &mdash; sprint mechanics must still be maintained. If form collapses under fatigue, reduce reps, not rest.
+              </div>
+              ${WU}
+              ${session("Session A &mdash; Upgraded RST",
+                drill("RST Sprints",
+                  "3 sets &times; 8 &times; 30m at 100% effort",
+                  "20 sec between reps / 3 min between sets",
+                  "Same cues as Weeks 1&ndash;2. The jump from 6 to 8 reps within each set significantly increases the fatigue depth. Reps 7 and 8 are the adaptation-producing reps &mdash; do not drop effort when fatigued.",
+                  "Increased repeated sprint capacity &mdash; 8-rep sets expose the athlete to deeper fatigue while maintaining the sprint stimulus."
+                ) +
+                drill("Bronco Set",
+                  "3 sets &times; full shuttle (up from 2)",
+                  "4 min between sets",
+                  "Same cues. Third set is the real test &mdash; the gap between set 1 and set 3 time should decrease over the 4 weeks of this plan. Track both individual set times and total combined time.",
+                  "Increased Bronco volume &mdash; three-set total represents the full Bronco test standard."
+                ) +
+                drill("Sprint Fartlek",
+                  "12 min (up from 10 min)",
+                  "No formal rest",
+                  "Same cues. 2 extra minutes of the same pattern.",
+                  "Increased duration of combined aerobic-anaerobic demand."
+                )
+              )}
+              ${session("Session B &mdash; Upgraded",
+                drill("Hill Sprints 40m",
+                  "6 &times; 40m (same)",
+                  "2 min between reps",
+                  "Same cues. Increase gradient or resistance if previous weeks felt manageable.",
+                  "Maintained power output baseline."
+                ) +
+                drill("5-10-5 Shuttle Repeats",
+                  "6 reps (same)",
+                  "30 sec between reps",
+                  "Same cues. Target sharper turns than Weeks 1&ndash;2.",
+                  "COD quality under fatigue maintenance."
+                ) +
+                drill("100m Repeats",
+                  "12 &times; 100m at 85% effort (up from 10)",
+                  "60 sec walk rest",
+                  "Same cues. Extra 2 reps at the end when fatigue is highest. Pace consistency across all 12 is the measure.",
+                  "Increased lactate threshold volume."
+                )
+              )}
+              ${CD}
+            </div>`
+          }
+        ]
+      },
+
+      // ══════════════════════════════════════════════════════════
+      // PLAN 7 — Strength & Conditioning: Rugby Power Base
+      // ══════════════════════════════════════════════════════════
+      {
+        id: 7,
+        title: "Strength & Conditioning \u2014 Rugby Power Base",
+        category: "strength",
+        categoryLabel: "Strength & Conditioning",
+        difficulty: "intermediate",
+        weeks: 6,
+        description: "6-week S&C programme combining compound strength with explosive power work. Sam Portland sub-maximal intent principle throughout. Builds a physical base that directly transfers to sprint, tackle, and contact demands.",
+        tabs: [
+          {
+            label: "Overview",
+            html: `<div class="plan-tab-panels">
+              <div class="plan-note"><strong>SOURCE:</strong> Sam Portland sub-maximal intent lifting + general S&C principles for rugby athletes</div>
+              <div class="prog-note">
+                <strong>Portland principle applied here:</strong> 60% 1RM moved with genuine maximal intent produces equivalent strength gains to 90% 1RM loads &mdash; with significantly faster recovery, lower injury risk, and the ability to train more frequently. This plan uses 65&ndash;80% loads. The intent on every rep must be violent and explosive.<br><br>
+                <strong>Programme structure:</strong><br>
+                3 sessions per week: Day 1 Lower, Day 2 Upper, Day 3 Power + Core<br>
+                Weeks 1&ndash;2: Foundation loads, establish movement patterns<br>
+                Weeks 3&ndash;4: Load up 5&ndash;10%, exercise substitutions on key movements<br>
+                Weeks 5&ndash;6: Main lifts 5&times;5 at 75&ndash;80%. Contrast pairing on power day. Nordic curls added to every lower session.
+              </div>
+            </div>`
+          },
+          {
+            label: "Weeks 1\u20132",
+            html: `<div class="plan-tab-panels">
+              ${session("Day 1 &mdash; Lower",
+                drill("Barbell Back Squat",
+                  "4 sets &times; 8 reps @ 65% 1RM",
+                  "2.5 min between sets",
+                  "Hip crease below parallel. Brace hard before and throughout the descent. Knees track over toes &mdash; drive them OUT on the way up. Controlled 3-sec descent, explosive concentric. Belt optional at this load.",
+                  "Primary lower body strength movement. The foundation for every explosive lower body demand in rugby."
+                ) +
+                drill("Romanian Deadlift",
+                  "3 sets &times; 10 reps",
+                  "90 sec between sets",
+                  "Start at the hip crease. Hinge back, maintain neutral spine, feel the hamstrings load. Once you feel the stretch and back starts to round, that&rsquo;s the bottom &mdash; drive hips through to finish. This is NOT a squat.",
+                  "Posterior chain strength and hamstring conditioning."
+                ) +
+                drill("Walking Lunges",
+                  "3 sets &times; 12 reps each leg",
+                  "90 sec between sets",
+                  "Step forward, drop rear knee to 1cm above ground, drive through the front foot. Upright torso throughout &mdash; don&rsquo;t let the chest fall forward. Alternate legs on each step.",
+                  "Unilateral leg strength and hip mobility under load."
+                ) +
+                drill("Glute Bridge",
+                  "3 sets &times; 15 reps",
+                  "60 sec between sets",
+                  "Feet flat on floor. Drive hips to ceiling, squeeze glutes at the top, hold 1 second. Do not hyperextend the lower back &mdash; this ends with glutes, not lumbar extension.",
+                  "Glute activation and hip extension strength &mdash; glute drive is the primary power source in sprinting."
+                ) +
+                drill("Single-Leg Calf Raise",
+                  "4 sets &times; 12 reps each leg",
+                  "60 sec between sets",
+                  "Full range of motion. Heel as low as possible at the bottom, full plantar flexion at the top. Slow, controlled both directions. No bouncing.",
+                  "Ankle strength and plantar flexor endurance for sprint push-off."
+                )
+              )}
+              ${session("Day 2 &mdash; Upper",
+                drill("Bench Press",
+                  "4 sets &times; 8 reps",
+                  "2 min between sets",
+                  "Sub-maximal load (65%) with maximal intent on the push. Bar should accelerate off the chest. Full range. Arch slightly, feet driven into floor.",
+                  "Horizontal pressing strength for contact and breakdown work."
+                ) +
+                drill("Barbell Row",
+                  "4 sets &times; 8 reps",
+                  "2 min between sets",
+                  "Hinge to ~45&deg;. Pull bar to lower chest. Controlled 2-sec eccentric. No body sway &mdash; the back does the work.",
+                  "Upper back pulling strength for tackle grip and ruck body position."
+                ) +
+                drill("Incline DB Press",
+                  "3 sets &times; 10 reps",
+                  "90 sec between sets",
+                  "30&deg; incline. Full range, elbows at 45&deg; from body. Press straight up (not out). Lower controlled.",
+                  "Upper chest and shoulder pressing strength."
+                ) +
+                drill("DB Row",
+                  "3 sets &times; 10 reps each arm",
+                  "90 sec between sets",
+                  "Hand and knee on bench. Pull elbow to ceiling. Pause at the top, controlled lower. The elbow drives, not the hand.",
+                  "Unilateral upper back strength and balance."
+                ) +
+                drill("Face Pulls",
+                  "3 sets &times; 15 reps",
+                  "60 sec between sets",
+                  "Cable at face height. Pull to forehead, elbows above wrists. External rotation at end range. This is a health drill as much as a strength drill &mdash; never skip it.",
+                  "Posterior rotator cuff health &mdash; essential for contact sport shoulder longevity."
+                )
+              )}
+              ${session("Day 3 &mdash; Power + Core",
+                drill("Trap Bar Deadlift",
+                  "4 sets &times; 5 reps (intent-based, not maximal)",
+                  "3 min between sets",
+                  "65&ndash;70% 1RM but every single rep treated as maximum effort. The bar should MOVE violently. If it doesn&rsquo;t look explosive, it isn&rsquo;t. This is the primary power movement of the whole programme.",
+                  "Total body power development &mdash; the Portland intent method applied to the most transferable compound lift."
+                ) +
+                drill("Push Press",
+                  "4 sets &times; 5 reps",
+                  "3 min between sets",
+                  "Dip knees slightly, violent leg drive, press overhead as legs extend. Lower under full control. The dip should be minimal &mdash; this is a push, not a jerk.",
+                  "Explosive overhead power combining leg drive and upper body pressing."
+                ) +
+                drill("Kettlebell Swings",
+                  "4 sets &times; 12 reps",
+                  "90 sec between sets",
+                  "Hip hinge, NOT a squat. Snap hips forward aggressively at the top. The arms are just a connection to the bell &mdash; the hips power the swing. Bell should float to chest height, not be lifted.",
+                  "Hip extension power and posterior chain endurance."
+                ) +
+                drill("Box Jumps",
+                  "3 sets &times; 5 reps",
+                  "2 min between sets",
+                  "Full arm swing, triple extension, land soft in athletic position (bent knees and hips, absorb the landing). Step down after landing. Landing mechanics matter as much as the jump.",
+                  "Reactive lower body power."
+                ) +
+                drill("Med Ball Overhead Slam",
+                  "3 sets &times; 8 reps",
+                  "60 sec between sets",
+                  "Arms fully extended overhead, bring the ball down with the whole body. Absorb on catch. Full range every rep.",
+                  "Total body power expression and core stiffness."
+                ) +
+                drill("Dead Bug",
+                  "3 sets &times; 10 reps each side",
+                  "60 sec between sets",
+                  "Lower back pressed into floor throughout. Slowly lower opposite arm and leg (3 sec). The second the back arches, stop and reset.",
+                  "Anti-extension core stability."
+                ) +
+                drill("Pallof Press",
+                  "3 sets &times; 12 reps each side",
+                  "60 sec between sets",
+                  "Cable at chest height. Press directly out, hold 1 sec, return. Resist the rotation of the cable &mdash; do not let hips twist. Feet shoulder-width, brace core.",
+                  "Anti-rotation core strength &mdash; transfers directly to contact and collision mechanics."
+                )
+              )}
+            </div>`
+          },
+          {
+            label: "Weeks 3\u20134",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note">
+                <strong>Progression from Weeks 1&ndash;2:</strong><br>
+                Load up 5&ndash;10% on all main compound lifts.<br>
+                Replace Walking Lunges with Bulgarian Split Squat (harder unilateral pattern).<br>
+                Add Pull-Ups 4&times;max reps to Day 2 (add load if max exceeds 8 reps comfortably).<br>
+                Day 3: Replace Box Jumps with Seated Box Jumps (removes countermovement &mdash; requires pure concentric power).
+              </div>
+              ${session("Day 1 &mdash; Lower (Upgraded)",
+                drill("Barbell Back Squat",
+                  "4 sets &times; 8 reps @ 70&ndash;72% 1RM",
+                  "2.5 min between sets",
+                  "Same cues. Load increase should feel noticeable but not limit quality.",
+                  "Progressive overload on primary lower body movement."
+                ) +
+                drill("Romanian Deadlift",
+                  "3 sets &times; 10 reps (+5% load)",
+                  "90 sec between sets",
+                  "Same cues.",
+                  "Posterior chain progressive loading."
+                ) +
+                drill("Bulgarian Split Squat (replaces Walking Lunges)",
+                  "3 sets &times; 8 reps each leg",
+                  "2 min between sets",
+                  "Rear foot elevated on bench. 3-sec controlled descent, explosive drive through front foot. Keep the front shin vertical if possible. Do not let front knee cave inward on the drive.",
+                  "Higher unilateral demand than lunges &mdash; greater hip flexor stretch and balance challenge."
+                ) +
+                drill("Glute Bridge + Single-Leg Calf Raise",
+                  "Same as Weeks 1&ndash;2 + 5% load where applicable",
+                  "Same rest",
+                  "Same cues.",
+                  "Maintenance with load progression."
+                )
+              )}
+              ${session("Day 2 &mdash; Upper (Upgraded)",
+                drill("Pull-Ups (added to Day 2)",
+                  "4 sets &times; max reps",
+                  "2 min between sets",
+                  "Full dead hang at bottom. Drive elbows to ribcage. Strict reps only &mdash; no kipping. If max reps is over 8, add weight via belt.",
+                  "Added vertical pulling movement &mdash; develops relative upper body strength and shoulder girdle."
+                ) +
+                drill("All Other Day 2 Exercises",
+                  "Same as Weeks 1&ndash;2 + 5&ndash;10% load",
+                  "Same rest",
+                  "Same cues. Load increase is the only change.",
+                  "Progressive overload on all upper body movements."
+                )
+              )}
+              ${session("Day 3 &mdash; Power + Core (Upgraded)",
+                drill("Seated Box Jump (replaces standard Box Jump)",
+                  "3 sets &times; 5 reps",
+                  "2.5 min between sets",
+                  "Start seated on a box or low bench. Explode up to standing with no countermovement. This isolates concentric power without the elastic energy of the countermovement jump &mdash; much harder.",
+                  "Pure concentric lower body power &mdash; removes the elastic advantage and forces true muscular explosive output."
+                ) +
+                drill("All Other Day 3 Exercises",
+                  "Same as Weeks 1&ndash;2 + 5% load where applicable",
+                  "Same rest",
+                  "Same cues.",
+                  "Progressive overload maintained."
+                )
+              )}
+            </div>`
+          },
+          {
+            label: "Weeks 5\u20136",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note">
+                <strong>Progression to Peak Phase:</strong><br>
+                Main lifts move to 5&times;5 @ 75&ndash;80% 1RM. This is a genuine strength stimulus now &mdash; the intent method still applies but loads are heavier.<br>
+                Day 3: Contrast pairing added &mdash; heavy trap bar pull immediately followed by sprint. This is the most direct gym-to-pitch transfer exercise available.<br>
+                Nordic curls added to EVERY lower session (Day 1 and Day 3): 3&times;6 with 3-sec eccentric. Non-negotiable.
+              </div>
+              ${session("Day 1 &mdash; Lower (Peak Phase)",
+                drill("Barbell Back Squat",
+                  "5 sets &times; 5 reps @ 75&ndash;80% 1RM",
+                  "3 min between sets",
+                  "These are working sets at genuine strength loads. Belt recommended. Same movement standards &mdash; depth, bracing, knee tracking. Do not sacrifice depth for load.",
+                  "Peak strength loading on primary lower body movement."
+                ) +
+                drill("Bulgarian Split Squat",
+                  "4 sets &times; 6 reps each leg (heavier)",
+                  "2.5 min between sets",
+                  "Load up. Same movement cues. Fewer reps, more load. Quality over quantity.",
+                  "Peak unilateral strength loading."
+                ) +
+                drill("Nordic Hamstring Curl",
+                  "3 sets &times; 6 reps",
+                  "3 min between sets",
+                  "3-sec eccentric every rep. Fight gravity all the way down. This is added at peak phase because hamstring injury risk increases with load &mdash; the Nordic is the primary mitigation.",
+                  "Eccentric hamstring injury prevention &mdash; mandatory in any peak loading phase."
+                ) +
+                drill("Romanian Deadlift + Calf Raise",
+                  "Same as Weeks 3&ndash;4",
+                  "Same rest",
+                  "Same cues.",
+                  "Accessory maintenance."
+                )
+              )}
+              ${session("Day 2 &mdash; Upper (Peak Phase)",
+                drill("Bench Press",
+                  "5 sets &times; 5 reps @ 75&ndash;80% 1RM",
+                  "3 min between sets",
+                  "Heavier loads. Same mechanics. Intent remains explosive on the concentric.",
+                  "Peak horizontal pressing strength."
+                ) +
+                drill("Weighted Pull-Ups",
+                  "4 sets &times; 4 reps @ +5&ndash;10kg",
+                  "2.5 min between sets",
+                  "Load via belt. 4 heavy reps &mdash; strict. If 4 feels easy, add more load.",
+                  "Peak upper body pulling strength."
+                ) +
+                drill("Barbell Row + Incline Press + DB Row + Face Pulls",
+                  "Same as Weeks 3&ndash;4 + 5% load",
+                  "Same rest",
+                  "Same cues.",
+                  "Accessory peak loading."
+                )
+              )}
+              ${session("Day 3 &mdash; Power + Contrast (Peak Phase)",
+                drill("Trap Bar Deadlift &rarr; 10m Sprint (Contrast Pair)",
+                  "4 pairs total",
+                  "4 min full between each pair",
+                  "Set 1: Trap bar deadlift 3 reps @ 80% 1RM with violent intent. Rack the bar. Immediately (within 15 sec) sprint 10m at absolute maximum effort. Walk back. That is 1 pair. Rest 4 min, repeat. The heavy lift potentiates the nervous system for the sprint &mdash; this is post-activation potentiation applied directly to sprint mechanics.",
+                  "The most direct gym-to-pitch transfer stimulus available. Heavy compound lift primes the CNS for peak sprint velocity output immediately after."
+                ) +
+                drill("Nordic Hamstring Curl",
+                  "3 sets &times; 6 reps",
+                  "3 min between sets",
+                  "Same as Day 1. 3-sec eccentric. Required on every Day 3 in Weeks 5&ndash;6.",
+                  "Injury prevention under peak phase loading."
+                ) +
+                drill("Kettlebell Swings + Push Press + Core (all maintained)",
+                  "Same as Weeks 1&ndash;2 structure",
+                  "Same rest",
+                  "Same cues. Power day accessory work maintained at Weeks 1&ndash;2 loads.",
+                  "Power accessory and core maintenance."
+                )
+              )}
+            </div>`
+          }
+        ]
+      },
+
+      // ══════════════════════════════════════════════════════════
+      // PLAN 8 — Mobility & Recovery: Full Protocol
+      // ══════════════════════════════════════════════════════════
+      {
+        id: 8,
+        title: "Mobility & Recovery \u2014 Full Protocol",
+        category: "fitness",
+        categoryLabel: "General Fitness",
+        difficulty: "beginner",
+        weeks: 0,
+        description: "Ongoing weekly mobility and recovery protocol used alongside all other plans. Two sessions: Session A (full 40 min), Session B (20 min sprint prep). Sourced from World Rugby Passport, PNF science, and Rugby Renegade mobility programming.",
+        tabs: [
+          {
+            label: "Overview",
+            html: `<div class="plan-tab-panels">
+              <div class="plan-note"><strong>SOURCE:</strong> World Rugby Passport mobility unit, PNF stretching for rugby, foam rolling tissue quality science, Rugby Renegade mobility programming</div>
+              <div class="prog-note">
+                <strong>How to use this plan:</strong> This is used ALONGSIDE all other training plans &mdash; not instead of them. 1&ndash;2 sessions per week. Both sessions can be done on rest days or post-training.<br><br>
+                <strong>Session A:</strong> Full 40-min protocol &mdash; foam roll, joint circles, dynamic mobility, static finisher. Use on rest days or after any training session.<br>
+                <strong>Session B:</strong> 20-min sprint prep version &mdash; dynamic only, no foam roll. Add before any sprint or agility session as a complement to the global warm-up.<br><br>
+                <strong>Non-negotiable daily minimums:</strong><br>
+                &bull; Foam roll quads, hamstrings, thoracic spine (5 min) &mdash; every training day<br>
+                &bull; Hip 90/90 switches (5 min) &mdash; daily, at any point. This is the single highest-return mobility drill for sprinting and COD performance.
+              </div>
+            </div>`
+          },
+          {
+            label: "Session A \u2014 Full Body",
+            html: `<div class="plan-tab-panels">
+              ${session("Foam Roll (10 min) &mdash; 60&ndash;90 sec per area",
+                drill("Quads (front of thigh)",
+                  "60&ndash;90 sec each side",
+                  "Move directly to next area",
+                  "Lie face down. Roller under the front of one thigh. Slow roll from hip to knee. Pause on tight spots for 5&ndash;10 sec &mdash; don&rsquo;t rush through them. Do not roll at speed.",
+                  "Reduce quad tissue density and improve knee flexion range."
+                ) +
+                drill("IT Band (outer thigh)",
+                  "60&ndash;90 sec each side",
+                  "Move directly to next area",
+                  "Side-lying, roller under outer thigh. Roll SLOWLY. The IT band is connective tissue &mdash; you cannot stretch it. The benefit is working the surrounding musculature. Pause on tender points and breathe.",
+                  "Reduce lateral hip and knee tightness that limits hip flexion in sprinting."
+                ) +
+                drill("Hamstrings (back of thigh)",
+                  "60&ndash;90 sec each side",
+                  "Move directly to next area",
+                  "Seated, roller under back of thigh. Cross opposite ankle on top for more pressure. Roll slowly. Dorsiflex and plantarflex foot as you roll to change the muscle angle.",
+                  "Reduce posterior chain tissue density before dynamic work."
+                ) +
+                drill("Thoracic Spine (upper back)",
+                  "90 sec",
+                  "Move directly to next area",
+                  "Roller across upper back (T4&ndash;T8). Arms crossed over chest. Gently extend over the roller at each vertebral level &mdash; pause there. Do NOT roll the lumbar (lower) spine.",
+                  "Thoracic extension mobility &mdash; essential for upright sprint posture and overhead movement quality."
+                ) +
+                drill("Calves",
+                  "60 sec each side",
+                  "Move directly to next area",
+                  "Seated, roller under calf. Cross opposite ankle on top for more pressure. Dorsiflex and plantarflex as you roll.",
+                  "Calf tissue quality for ankle mobility and Achilles load management."
+                ) +
+                drill("Glutes",
+                  "60&ndash;90 sec each side",
+                  "Move directly to next area",
+                  "Seated on roller. Cross one ankle over the opposite knee and lean into that side. Slow circles. This accesses the piriformis and deep rotators.",
+                  "Reduce glute and piriformis tightness &mdash; improves hip internal rotation for sprinting."
+                )
+              )}
+              ${session("Joint Rotations (5 min)",
+                drill("Full Joint Circle Sequence",
+                  "Each joint &times; 10 circles",
+                  "Flow directly through",
+                  "Fingers &rarr; wrists &rarr; elbows &rarr; shoulder circles &times; 10 each. Neck circles &times; 10 (slow, controlled &mdash; not aggressive). Hip circles &times; 10 each direction. Knee circles &times; 10 each leg. Ankle circles &times; 10 each foot. Take your time &mdash; this is about joint preparation, not tempo.",
+                  "Synovial fluid distribution and joint preparation before dynamic loading. Particularly valuable first thing in the morning or after long periods of sitting."
+                )
+              )}
+              ${session("Dynamic Mobility Sequence (15 min)",
+                drill("Lunge Walk",
+                  "2 &times; 10m",
+                  "Walk back between sets",
+                  "Step forward, drop rear knee to ground, drive through front foot. Upright torso &mdash; don&rsquo;t lean forward. Slow and deliberate.",
+                  "Hip flexor and hip extensor dynamic stretch under load."
+                ) +
+                drill("Lunge Clock",
+                  "6 reps each leg",
+                  "Walk back between sides",
+                  "Forward lunge &rarr; side lunge &rarr; reverse lunge = 1 rep. Maintain upright posture through all three positions. The side lunge is typically the tightest &mdash; sink into it.",
+                  "Multi-planar hip mobility &mdash; covers all three planes of lunge movement."
+                ) +
+                drill("Squat Walk Side-On",
+                  "2 &times; 10m",
+                  "Walk back between sets",
+                  "Get into a half-squat position and walk sideways without letting the hips rise. This looks simple and is harder than it appears. Stay LOW.",
+                  "Lateral hip and glute activation under sustained load."
+                ) +
+                drill("Thoracic Rotation in Lunge",
+                  "10 reps each side",
+                  "Flow between sides",
+                  "Lunge forward with the left foot. Right hand flat on ground beside left foot. Left hand behind head &rarr; rotate left elbow toward the sky as far as possible &rarr; return. 10 reps each side. Full range &mdash; this unlocks the thoracic spine. Do not rush.",
+                  "Combined hip flexor and thoracic mobility &mdash; directly improves sprint posture and contact body position."
+                ) +
+                drill("Hip 90/90 Switches",
+                  "10 switches each side",
+                  "Flow continuously",
+                  "Sit on the floor, both knees at 90&deg; in front. Rotate to bring both knees to 90&deg; on the other side. Push the rear knee down toward the floor each side. Do not use your hands to &lsquo;help&rsquo; &mdash; the movement should come entirely from the hips.",
+                  "Hip external AND internal rotation &mdash; the most direct mobility work for sprinting and change of direction. The single drill most rugby athletes are missing."
+                ) +
+                drill("Leg Swings Front/Back",
+                  "2 &times; 10 each leg",
+                  "Flow between sides",
+                  "Hold a wall for balance. Swing from the hip, not just the knee. The back swing should produce a hip flexor stretch. Full range each direction.",
+                  "Dynamic hip flexor and hamstring preparation."
+                ) +
+                drill("Lateral Leg Swings",
+                  "2 &times; 10 each leg",
+                  "Flow between sides",
+                  "Face the wall. Swing leg laterally across the body. Allow the pelvis to tilt slightly &mdash; that&rsquo;s where the adductor range comes from. Don&rsquo;t brace against the movement.",
+                  "Adductor and abductor dynamic preparation."
+                )
+              )}
+              ${session("Static Stretching Finisher (10 min) &mdash; 30&ndash;40 sec each",
+                drill("Kneeling Hip Flexor with Arm Reach",
+                  "30&ndash;40 sec each side",
+                  "Move directly to opposite side",
+                  "Rear knee on ground. Push hips forward. Reach the same-side arm overhead &mdash; slight lateral lean deepens the stretch. Look up slightly. Hold.",
+                  "Hip flexor static lengthening &mdash; most rugby athletes are chronically short here from sitting and heavy lifting."
+                ) +
+                drill("Pigeon Pose (or Figure-4 on back)",
+                  "40 sec each hip",
+                  "Move directly to opposite side",
+                  "If floor pigeon: walk hands forward to deepen the stretch. If lying figure-4: cross ankle over opposite knee, pull toward chest. Breathe INTO the hip &mdash; do not brace against the stretch. The key is relaxing the external rotators.",
+                  "Deep external hip rotator (piriformis, glute medius) lengthening &mdash; improves hip internal rotation range."
+                ) +
+                drill("Seated Hamstring Stretch",
+                  "30&ndash;40 sec each side",
+                  "Move to opposite side",
+                  "Reach toward your toes with a FLAT back &mdash; do not round the spine to reach further. Flex the foot to deepen the hamstring stretch.",
+                  "Hamstring static lengthening post-training."
+                ) +
+                drill("Lying Crossbody Knee Rotation",
+                  "30&ndash;40 sec each side",
+                  "Move to opposite side",
+                  "Lying on back, pull one knee across the body to the opposite side. Keep both shoulders flat on the ground. Breathe and relax into it &mdash; don&rsquo;t force the rotation.",
+                  "Thoracic and hip mobility &mdash; decompresses the lumbar spine."
+                ) +
+                drill("Thoracic Foam Roll with Arm Reach",
+                  "30 sec",
+                  "None",
+                  "Roller across upper back. Arms reach fully overhead while draped over roller. Let gravity do the work.",
+                  "Thoracic extension under passive load &mdash; complements the earlier dynamic thoracic work."
+                ) +
+                drill("Child&rsquo;s Pose",
+                  "60 sec",
+                  "None",
+                  "Knees wide or narrow. Arms reach fully forward. Let hips sink toward heels. Breathe into the back body. This is the cool-down for the session.",
+                  "Global spinal decompression and parasympathetic recovery mode."
+                )
+              )}
+            </div>`
+          },
+          {
+            label: "Session B \u2014 Sprint Prep",
+            html: `<div class="plan-tab-panels">
+              <div class="prog-note"><strong>Session B:</strong> 20-min lighter version used before sprint or agility sessions. Dynamic mobility only &mdash; no foam roll. Add this session between the global sprint warm-up and the first sprint of the session.</div>
+              ${session("Joint Rotations (5 min) &mdash; same as Session A",
+                drill("Full Joint Circle Sequence",
+                  "Each joint &times; 10",
+                  "Flow through",
+                  "Same as Session A. Fingers, wrists, elbows, shoulders, neck, hips, knees, ankles.",
+                  "Joint preparation and synovial fluid distribution."
+                )
+              )}
+              ${session("Dynamic Mobility Sequence (10 min) &mdash; same as Session A",
+                drill("Full Dynamic Sequence",
+                  "All movements as in Session A",
+                  "Flow through sequence",
+                  "Lunge walk 2&times;10m &middot; Lunge clock 6 each leg &middot; Squat walk 2&times;10m &middot; Thoracic rotation in lunge 10 each &middot; Hip 90/90 switches 10 each side &middot; Leg swings 2&times;10 each &middot; Lateral leg swings 2&times;10 each. The hip 90/90 switches are the most important component before any sprint session.",
+                  "Full dynamic hip and thoracic preparation for sprint demands."
+                )
+              )}
+              ${session("Seated Arm Action Drill (5 min) &mdash; Portland drill",
+                drill("Seated Sprint Arm Mechanics",
+                  "5 min continuous",
+                  "No rest",
+                  "Sit upright against a wall, legs extended. Simulate full sprint arm mechanics: drive elbows BACK (not fists forward &mdash; this is the most common error). Hands loose and relaxed (imagine holding a crisp without crushing it). Shoulders stay DOWN, away from ears. Fast, consistent rhythm. Do not let the technique degrade after the first minute &mdash; the goal is to program this pattern so deeply it becomes automatic at top speed.",
+                  "Sprint arm drive mechanics for max velocity. Used by Sam Portland as a direct programming drill for arm mechanics. Transferred directly to flying sprint performance."
+                )
+              )}
+            </div>`
+          },
+          {
+            label: "Weekly Schedule",
+            html: `<div class="plan-tab-panels">
+              ${session("Weekly Minimum Targets",
+                drill("Session A &mdash; Full Mobility",
+                  "1&ndash;2&times; per week",
+                  "N/A",
+                  "Best used on rest days or immediately post-training when the muscles are warm. 40 min total.",
+                  "Full-body tissue quality and mobility maintenance &mdash; accumulates over weeks into measurable range of motion and injury resilience."
+                ) +
+                drill("Session B &mdash; Sprint/Agility Prep",
+                  "Before every sprint or agility session",
+                  "N/A",
+                  "Add between the global sprint warm-up and first drill of the session. 20 min.",
+                  "Specific mobility preparation for high-velocity running demands."
+                ) +
+                drill("Daily Foam Roll (minimum)",
+                  "5 min &mdash; every training day",
+                  "N/A",
+                  "Quads, hamstrings, and thoracic spine. These three areas are the highest-impact for rugby athletes. Even 60&ndash;90 sec each is better than nothing.",
+                  "Daily tissue quality maintenance &mdash; prevents chronic tightness from accumulating across a training week."
+                ) +
+                drill("Hip 90/90 Switches",
+                  "5 min &mdash; daily",
+                  "N/A",
+                  "Can be done at any point in the day &mdash; before training, during rest periods, in the evening. 10 switches each side, multiple sets. This is the highest-return single mobility drill for sprint and COD performance. Make it a daily habit.",
+                  "Daily hip rotation maintenance. Hip internal and external rotation is the most commonly restricted range of motion in rugby athletes and the most directly performance-limiting for sprinting and change of direction."
+                )
+              )}
+              ${session("How to Combine with Other Plans",
+                drill("With Sprint Plans (Plans 1&ndash;3)",
+                  "Session B before every sprint session. Session A 1&times; per week.",
+                  "N/A",
+                  "The thoracic and hip work in Session B directly improves sprint posture. Do not skip Session B before max velocity days.",
+                  "Mobility as an amplifier of sprint mechanics."
+                ) +
+                drill("With Agility Plan (Plan 4)",
+                  "Session B before every agility session. Session A 1&ndash;2&times; per week.",
+                  "N/A",
+                  "Hip 90/90 and thoracic rotation work directly improves agility mechanics. The more mobile the hip, the sharper the cut.",
+                  "Mobility as direct agility performance support."
+                ) +
+                drill("With Conditioning Plans (Plans 5&ndash;6)",
+                  "Session A on rest days between conditioning sessions.",
+                  "N/A",
+                  "Active recovery function. The foam rolling and static stretching on rest days maintains tissue quality under repeated sprint loading.",
+                  "Recovery function &mdash; reduces soreness accumulation between conditioning sessions."
+                ) +
+                drill("With S&C Plan (Plan 7)",
+                  "Session B before Day 3 Power sessions. Session A on one rest day.",
+                  "N/A",
+                  "The hip and thoracic work improves squat mechanics. The calf and quad foam roll directly supports heavy lower body sessions.",
+                  "Pre-lift mobility for movement quality in compound lifts."
+                )
+              )}
+            </div>`
+          }
+        ]
+      }
+
+    ];
+
+    // ─── RENDER CARDS ─────────────────────────────────────────
+    function renderCards(filter) {
+      const grid = document.getElementById('plansGrid');
+      const filtered = filter === 'all' ? plans : plans.filter(p => p.category === filter);
+      grid.innerHTML = filtered.map(p => `
+        <div class="card" data-id="${p.id}" role="button" tabindex="0" aria-label="View ${p.title}">
+          <div class="card-meta">
+            <span class="badge badge-category">${p.categoryLabel}</span>
+            <span class="badge badge-${p.difficulty}">${cap(p.difficulty)}</span>
+          </div>
+          <h3>${p.title}</h3>
+          <p>${p.description}</p>
+          <div class="card-footer">
+            <span>${p.weeks > 0 ? p.weeks + ' Weeks' : 'Ongoing'}</span>
+            <span class="card-cta">View Plan &rarr;</span>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('click', () => openModal(+card.dataset.id));
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openModal(+card.dataset.id); });
+      });
+    }
+
+    function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+    // ─── MODAL ────────────────────────────────────────────────
+    function openModal(id) {
+      const plan = plans.find(p => p.id === id);
+      if (!plan) return;
+
+      document.getElementById('modalTitle').textContent = plan.title;
+      document.getElementById('modalMeta').innerHTML = `
+        <span class="badge badge-category">${plan.categoryLabel}</span>
+        <span class="badge badge-${plan.difficulty}">${cap(plan.difficulty)}</span>
+        <span class="badge" style="color:var(--text-muted);border-color:var(--border)">${plan.weeks > 0 ? plan.weeks + ' Weeks' : 'Ongoing'}</span>
+      `;
+
+      const tabNavHtml = plan.tabs.map((t, i) =>
+        `<button class="plan-tab-btn${i === 0 ? ' active' : ''}" data-tab="${i}">${t.label}</button>`
+      ).join('');
+
+      const tabPanelsHtml = plan.tabs.map((t, i) =>
+        `<div class="plan-tab-panel${i === 0 ? ' active' : ''}" data-panel="${i}">${t.html}</div>`
+      ).join('');
+
+      document.getElementById('modalBody').innerHTML =
+        `<div class="plan-tab-nav">${tabNavHtml}</div><div>${tabPanelsHtml}</div>`;
+
+      document.querySelectorAll('.plan-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = +btn.dataset.tab;
+          document.querySelectorAll('.plan-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.plan-tab-panel').forEach(p => p.classList.toggle('active', +p.dataset.panel === idx));
+          // Scroll tab nav into view if needed
+          btn.scrollIntoView({ block: 'nearest', inline: 'center' });
+        });
+      });
+
+      document.getElementById('modalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('modalOverlay')) closeModal();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // ─── FILTERS ──────────────────────────────────────────────
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderCards(btn.dataset.filter);
+      });
+    });
+
+    // ─── NAV ──────────────────────────────────────────────────
+    document.getElementById('navToggle').addEventListener('click', () => {
+      document.getElementById('navLinks').classList.toggle('open');
+    });
+
+    // Init
+    renderCards('all');
+  </script>
+</body>
+</html>

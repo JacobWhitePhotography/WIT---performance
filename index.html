@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WIT Performance — Train With Purpose</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">WIT<span>PERFORMANCE</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="plans.html">Plans</a></li>
+        <li><a href="tutorials.html">Tutorials</a></li>
+        <li><a href="tracker.html">Tracker</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-eyebrow">Performance Training</div>
+      <h1>
+        WIT
+        <span class="accent">PERFORMANCE</span>
+      </h1>
+      <p class="hero-tagline">Train with purpose. Every session counts. Built for athletes who refuse to settle for average.</p>
+      <div class="hero-actions">
+        <a href="plans.html" class="btn btn-primary">View Training Plans</a>
+        <a href="tracker.html" class="btn btn-outline">Log a Session</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <p class="section-label">What's Inside</p>
+    <div class="features-grid">
+
+      <a href="plans.html" class="feature-card">
+        <div class="feature-num">01</div>
+        <div class="feature-icon">📋</div>
+        <h3>Training Plans</h3>
+        <p>Structured week-by-week programmes for rugby players, strength athletes, and general fitness. Filter by category and difficulty.</p>
+        <span class="feature-link">Browse Plans</span>
+      </a>
+
+      <a href="tutorials.html" class="feature-card">
+        <div class="feature-num">02</div>
+        <div class="feature-icon">▶</div>
+        <h3>Video Tutorials</h3>
+        <p>Technique-focused video library covering key lifts, rugby drills, and conditioning methods. Watch directly in the browser.</p>
+        <span class="feature-link">Watch Now</span>
+      </a>
+
+      <a href="tracker.html" class="feature-card">
+        <div class="feature-num">03</div>
+        <div class="feature-icon">⚡</div>
+        <h3>Workout Tracker</h3>
+        <p>Log every session — date, duration, RPE, and notes. Your data saves locally so it's there every time you come back.</p>
+        <span class="feature-link">Start Tracking</span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p><strong>WIT PERFORMANCE</strong> &nbsp;·&nbsp; Train With Purpose</p>
+  </footer>
+
+  <script>
+    const toggle = document.getElementById('navToggle');
+    const links  = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => links.classList.toggle('open'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workout Tracker — WIT Performance</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">WIT<span>PERFORMANCE</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="plans.html">Plans</a></li>
+        <li><a href="tutorials.html">Tutorials</a></li>
+        <li><a href="tracker.html" class="active">Tracker</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <h1>Workout <span>Tracker</span></h1>
+    <p>Log every session. Watch the numbers grow. Hold yourself accountable.</p>
+  </header>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-block">
+      <div class="stat-label">Sessions Logged</div>
+      <div class="stat-value" id="statSessions">0</div>
+      <div class="stat-unit">total sessions</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-label">Average RPE</div>
+      <div class="stat-value" id="statRPE">—</div>
+      <div class="stat-unit">out of 10</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-label">Total Minutes Trained</div>
+      <div class="stat-value" id="statMins">0</div>
+      <div class="stat-unit">minutes</div>
+    </div>
+  </div>
+
+  <!-- LOG FORM -->
+  <section class="log-section">
+    <h2>Log a Session</h2>
+    <form class="log-form" id="logForm" autocomplete="off">
+
+      <div class="form-group">
+        <label for="sessionDate">Date</label>
+        <input type="date" id="sessionDate" name="sessionDate" required />
+      </div>
+
+      <div class="form-group">
+        <label for="sessionName">Session Name</label>
+        <input type="text" id="sessionName" name="sessionName" placeholder="e.g. Lower Body Power" required />
+      </div>
+
+      <div class="form-group">
+        <label for="sessionDuration">Duration (mins)</label>
+        <input type="number" id="sessionDuration" name="sessionDuration" min="1" max="600" placeholder="60" required />
+      </div>
+
+      <div class="form-group">
+        <label for="sessionRPE">RPE (1–10)</label>
+        <input type="number" id="sessionRPE" name="sessionRPE" min="1" max="10" placeholder="7" required />
+      </div>
+
+      <div class="form-group full-width">
+        <label for="sessionNotes">Notes</label>
+        <textarea id="sessionNotes" name="sessionNotes" placeholder="How did it feel? Any PRs, issues, highlights..."></textarea>
+      </div>
+
+      <div class="form-submit">
+        <button type="submit" class="btn btn-primary">Log Session</button>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- SESSIONS TABLE -->
+  <section class="sessions-section">
+    <h2>Session History</h2>
+    <div class="table-wrap">
+      <table id="sessionsTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Session</th>
+            <th>Duration</th>
+            <th>RPE</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="sessionsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p><strong>WIT PERFORMANCE</strong> &nbsp;·&nbsp; Train With Purpose</p>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'wit_sessions';
+
+    // ─── STORAGE HELPERS ─────────────────────────────────────
+    function getSessions() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSessions(sessions) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+    }
+
+    // ─── STATS ───────────────────────────────────────────────
+    function updateStats(sessions) {
+      document.getElementById('statSessions').textContent = sessions.length;
+
+      if (sessions.length === 0) {
+        document.getElementById('statRPE').textContent = '—';
+        document.getElementById('statMins').textContent = '0';
+        return;
+      }
+
+      const totalMins = sessions.reduce((sum, s) => sum + Number(s.duration), 0);
+      const avgRPE   = (sessions.reduce((sum, s) => sum + Number(s.rpe), 0) / sessions.length).toFixed(1);
+
+      document.getElementById('statMins').textContent = totalMins.toLocaleString();
+      document.getElementById('statRPE').textContent  = avgRPE;
+    }
+
+    // ─── RENDER TABLE ────────────────────────────────────────
+    function renderTable() {
+      const sessions = getSessions();
+      const tbody    = document.getElementById('sessionsBody');
+
+      updateStats(sessions);
+
+      if (sessions.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="padding:0;">
+              <div class="empty-state">
+                <span>NO DATA</span>
+                Log your first session above to get started.
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      // Newest first
+      const sorted = [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      tbody.innerHTML = sorted.map(s => `
+        <tr>
+          <td>${formatDate(s.date)}</td>
+          <td class="td-name">${escHtml(s.name)}</td>
+          <td>${s.duration} min</td>
+          <td class="td-rpe">${s.rpe}</td>
+          <td style="max-width:220px;white-space:normal;color:var(--text-muted);font-size:12px;">${escHtml(s.notes) || '<span style="color:var(--text-dim)">—</span>'}</td>
+          <td>
+            <button class="btn-delete" data-id="${s.id}" aria-label="Delete session">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.btn-delete').forEach(btn => {
+        btn.addEventListener('click', () => deleteSession(btn.dataset.id));
+      });
+    }
+
+    // ─── ADD SESSION ─────────────────────────────────────────
+    document.getElementById('logForm').addEventListener('submit', e => {
+      e.preventDefault();
+
+      const rpe = Number(document.getElementById('sessionRPE').value);
+      if (rpe < 1 || rpe > 10) {
+        alert('RPE must be between 1 and 10.');
+        return;
+      }
+
+      const session = {
+        id:       Date.now().toString(),
+        date:     document.getElementById('sessionDate').value,
+        name:     document.getElementById('sessionName').value.trim(),
+        duration: document.getElementById('sessionDuration').value,
+        rpe:      rpe,
+        notes:    document.getElementById('sessionNotes').value.trim()
+      };
+
+      const sessions = getSessions();
+      sessions.push(session);
+      saveSessions(sessions);
+
+      e.target.reset();
+      setDefaultDate();
+      renderTable();
+    });
+
+    // ─── DELETE SESSION ──────────────────────────────────────
+    function deleteSession(id) {
+      const sessions = getSessions().filter(s => s.id !== id);
+      saveSessions(sessions);
+      renderTable();
+    }
+
+    // ─── HELPERS ─────────────────────────────────────────────
+    function formatDate(dateStr) {
+      if (!dateStr) return '—';
+      const [y, m, d] = dateStr.split('-');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
+    }
+
+    function escHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function setDefaultDate() {
+      const today = new Date();
+      const y = today.getFullYear();
+      const m = String(today.getMonth() + 1).padStart(2, '0');
+      const d = String(today.getDate()).padStart(2, '0');
+      document.getElementById('sessionDate').value = `${y}-${m}-${d}`;
+    }
+
+    // ─── NAV ─────────────────────────────────────────────────
+    document.getElementById('navToggle').addEventListener('click', () => {
+      document.getElementById('navLinks').classList.toggle('open');
+    });
+
+    // Init
+    setDefaultDate();
+    renderTable();
+  </script>
+</body>
+</html>
